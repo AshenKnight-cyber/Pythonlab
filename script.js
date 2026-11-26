@@ -559,6 +559,9 @@
     if (typeof startHeroLogoLoop === 'function' && currentView === 'dashboard') {
       startHeroLogoLoop();
     }
+    if (typeof startWelcomeLogoLoop === 'function' && isWelcomeScreenVisible()) {
+      startWelcomeLogoLoop();
+    }
   }
 
   function updateHud() {
@@ -1067,6 +1070,290 @@
       heroLogoFadeTimer = setTimeout(() => {
         if (currentView === 'dashboard') {
           triggerHeroLogoCycle();
+        }
+      }, 360);
+    }, 7600);
+  }
+
+  // =========================================================================
+  // SIGNUP / WELCOME MINIMALIST ORBITAL FLOW + LOGO LOOP
+  // =========================================================================
+  let welcomeFlowRafId = null;
+  let welcomeFlowInitDone = false;
+  let welcomeFlowSize = { w: 0, h: 0, dpr: 1 };
+  let welcomeFlowPointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, weight: 0, targetWeight: 0 };
+  let welcomeFlowLastTime = 0;
+  let welcomeFlowPhase = 2.6;
+  let welcomeLogoLoopTimer = null;
+  let welcomeLogoFadeTimer = null;
+
+  const WELCOME_ORBIT_RINGS = Array.from({ length: 9 }, (_, idx) => {
+    const t = idx / 8;
+    return {
+      idx,
+      radiusRatio: 0.22 + t * 0.28,
+      freqA: 2 + (idx % 3),
+      freqB: 3 + ((idx + 1) % 4),
+      ampA: 0.035 + (idx % 3) * 0.014,
+      ampB: 0.022 + ((idx + 2) % 3) * 0.01,
+      speedA: (idx % 2 === 0 ? 1 : -1) * (0.22 + idx * 0.025),
+      speedB: (idx % 2 === 0 ? -1 : 1) * (0.16 + idx * 0.02),
+      phaseOffset: idx * 0.72,
+      lineWidth: idx % 3 === 0 ? 1.25 : idx % 2 === 0 ? 0.95 : 0.75,
+      paletteSlot: idx % 4
+    };
+  });
+
+  const WELCOME_ORBIT_MOTES = [
+    { ringIdx: 1, angleOffset: 0.4, speed: 0.26, r: 2.1 },
+    { ringIdx: 3, angleOffset: 2.1, speed: -0.21, r: 2.4 },
+    { ringIdx: 4, angleOffset: 4.3, speed: 0.18, r: 2.0 },
+    { ringIdx: 6, angleOffset: 1.2, speed: -0.15, r: 2.3 },
+    { ringIdx: 7, angleOffset: 3.7, speed: 0.14, r: 1.9 },
+    { ringIdx: 8, angleOffset: 5.4, speed: -0.12, r: 2.2 }
+  ];
+
+  function isWelcomeScreenVisible() {
+    const el = document.getElementById('welcome-screen');
+    return Boolean(el && !el.classList.contains('hidden'));
+  }
+
+  function resizeWelcomeFlowCanvas() {
+    const canvas = document.getElementById('welcome-flow-canvas');
+    if (!canvas || !canvas.parentElement) return false;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (welcomeFlowSize.w !== w || welcomeFlowSize.h !== h || welcomeFlowSize.dpr !== dpr) {
+      welcomeFlowSize = { w, h, dpr };
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    return true;
+  }
+
+  function evaluateOrbitPoint(ring, theta, phase, cx, cy, minDim) {
+    const baseR = ring.radiusRatio * minDim;
+    const harmonic =
+      1 +
+      Math.sin(ring.freqA * theta + phase * ring.speedA + ring.phaseOffset) * ring.ampA +
+      Math.cos(ring.freqB * theta - phase * ring.speedB + ring.phaseOffset * 0.6) * ring.ampB +
+      Math.sin(phase * 0.35 + ring.idx * 0.5) * 0.018;
+
+    const rx = baseR * 1.16 * harmonic;
+    const ry = baseR * 0.92 * harmonic;
+
+    const px = cx + Math.cos(theta) * rx + (welcomeFlowPointer.x - 0.5) * welcomeFlowPointer.weight * 14 * (0.4 + ring.idx * 0.08);
+    const py = cy + Math.sin(theta) * ry + (welcomeFlowPointer.y - 0.5) * welcomeFlowPointer.weight * 14 * (0.4 + ring.idx * 0.08);
+    return [px, py];
+  }
+
+  function drawWelcomeFlowFrame(phase) {
+    const canvas = document.getElementById('welcome-flow-canvas');
+    if (!canvas) return;
+    if (!resizeWelcomeFlowCanvas()) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const { w, h, dpr } = welcomeFlowSize;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const palette = getHeroFlowPalette(isDark);
+    const cx = w * 0.5;
+    const cy = h * 0.48;
+    const minDim = Math.min(w, h);
+    const segments = 96;
+
+    // 1. Subtle Vellum Orbital Ring Halos between paired harmonic orbits
+    const haloPairs = [
+      [2, 4, isDark ? 'rgba(124, 58, 237, 0.065)' : 'rgba(124, 58, 237, 0.036)'],
+      [5, 7, isDark ? 'rgba(56, 189, 248, 0.055)' : 'rgba(245, 158, 11, 0.034)']
+    ];
+
+    for (let p = 0; p < haloPairs.length; p++) {
+      const [outerIdx, innerIdx, fillStyle] = haloPairs[p];
+      const outerRing = WELCOME_ORBIT_RINGS[outerIdx];
+      const innerRing = WELCOME_ORBIT_RINGS[innerIdx];
+
+      ctx.beginPath();
+      for (let i = 0; i <= segments; i++) {
+        const theta = (i / segments) * Math.PI * 2;
+        const [x, y] = evaluateOrbitPoint(outerRing, theta, phase, cx, cy, minDim);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+
+      for (let i = segments; i >= 0; i--) {
+        const theta = (i / segments) * Math.PI * 2;
+        const [x, y] = evaluateOrbitPoint(innerRing, theta, phase, cx, cy, minDim);
+        if (i === segments) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill('evenodd');
+    }
+
+    // 2. Delicate Polar-Harmonic Orbit Hairlines
+    for (let r = 0; r < WELCOME_ORBIT_RINGS.length; r++) {
+      const ring = WELCOME_ORBIT_RINGS[r];
+      const [cr, cg, cb, baseAlpha] = palette.strokes[ring.paletteSlot];
+      const alpha = Math.min(0.24, baseAlpha * 1.15);
+
+      const grad = ctx.createLinearGradient(cx - minDim * 0.5, cy - minDim * 0.4, cx + minDim * 0.5, cy + minDim * 0.4);
+      grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.4).toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.5).toFixed(3)})`);
+
+      ctx.beginPath();
+      for (let i = 0; i <= segments; i++) {
+        const theta = (i / segments) * Math.PI * 2;
+        const [x, y] = evaluateOrbitPoint(ring, theta, phase, cx, cy, minDim);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = ring.lineWidth;
+      ctx.stroke();
+    }
+
+    // 3. Quiet Orbital Light-Motes gliding along select harmonic rings
+    for (let m = 0; m < WELCOME_ORBIT_MOTES.length; m++) {
+      const mote = WELCOME_ORBIT_MOTES[m];
+      const ring = WELCOME_ORBIT_RINGS[mote.ringIdx];
+      const theta = mote.angleOffset + phase * mote.speed;
+      const [x, y] = evaluateOrbitPoint(ring, theta, phase, cx, cy, minDim);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, mote.r * 3.1, 0, Math.PI * 2);
+      ctx.fillStyle = palette.nodeGlow;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, mote.r, 0, Math.PI * 2);
+      ctx.fillStyle = palette.nodeCore;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function initWelcomeFlowListeners() {
+    if (welcomeFlowInitDone) return;
+    welcomeFlowInitDone = true;
+
+    const showcase = document.querySelector('.welcome-logo-showcase');
+    if (showcase) {
+      showcase.addEventListener('pointermove', (e) => {
+        const rect = showcase.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        welcomeFlowPointer.targetX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        welcomeFlowPointer.targetY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        welcomeFlowPointer.targetWeight = 1;
+      });
+      showcase.addEventListener('pointerleave', () => {
+        welcomeFlowPointer.targetWeight = 0;
+      });
+
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => {
+          if (isWelcomeScreenVisible()) {
+            drawWelcomeFlowFrame(welcomeFlowPhase);
+          }
+        });
+        ro.observe(showcase);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopWelcomeFlowLoop();
+      } else if (isWelcomeScreenVisible()) {
+        startWelcomeFlowLoop();
+      }
+    });
+  }
+
+  function stopWelcomeFlowLoop() {
+    if (welcomeFlowRafId !== null) {
+      cancelAnimationFrame(welcomeFlowRafId);
+      welcomeFlowRafId = null;
+    }
+  }
+
+  function startWelcomeFlowLoop() {
+    initWelcomeFlowListeners();
+    stopWelcomeFlowLoop();
+    if (!isWelcomeScreenVisible()) return;
+
+    if (isReducedMotionEnabled()) {
+      welcomeFlowPointer.weight = 0;
+      drawWelcomeFlowFrame(2.6);
+      return;
+    }
+
+    welcomeFlowLastTime = performance.now();
+    const tick = (now) => {
+      if (!isWelcomeScreenVisible() || document.hidden || isReducedMotionEnabled()) {
+        welcomeFlowRafId = null;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - welcomeFlowLastTime) / 1000));
+      welcomeFlowLastTime = now;
+      welcomeFlowPhase += dt;
+
+      welcomeFlowPointer.x += (welcomeFlowPointer.targetX - welcomeFlowPointer.x) * 0.08;
+      welcomeFlowPointer.y += (welcomeFlowPointer.targetY - welcomeFlowPointer.y) * 0.08;
+      welcomeFlowPointer.weight += (welcomeFlowPointer.targetWeight - welcomeFlowPointer.weight) * 0.06;
+
+      drawWelcomeFlowFrame(welcomeFlowPhase);
+      welcomeFlowRafId = requestAnimationFrame(tick);
+    };
+    welcomeFlowRafId = requestAnimationFrame(tick);
+  }
+
+  function stopWelcomeLogoLoop() {
+    clearInterval(welcomeLogoLoopTimer);
+    clearTimeout(welcomeLogoFadeTimer);
+    welcomeLogoLoopTimer = null;
+  }
+
+  function triggerWelcomeLogoCycle() {
+    const stage = document.getElementById('welcome-logo-stage');
+    if (!stage) return;
+
+    if (isReducedMotionEnabled()) {
+      stage.classList.remove('is-playing', 'is-fading');
+      stage.classList.add('is-static');
+      return;
+    }
+
+    stage.classList.remove('is-static', 'is-fading', 'is-playing');
+    void stage.offsetWidth;
+    stage.classList.add('is-playing');
+  }
+
+  function startWelcomeLogoLoop() {
+    stopWelcomeLogoLoop();
+    if (!isWelcomeScreenVisible()) return;
+    startWelcomeFlowLoop();
+    triggerWelcomeLogoCycle();
+    if (isReducedMotionEnabled()) return;
+
+    welcomeLogoLoopTimer = setInterval(() => {
+      if (!isWelcomeScreenVisible() || document.hidden) return;
+      const stage = document.getElementById('welcome-logo-stage');
+      if (!stage) return;
+      stage.classList.add('is-fading');
+      clearTimeout(welcomeLogoFadeTimer);
+      welcomeLogoFadeTimer = setTimeout(() => {
+        if (isWelcomeScreenVisible()) {
+          triggerWelcomeLogoCycle();
         }
       }, 360);
     }, 7600);
@@ -2935,6 +3222,8 @@
       commitState({ ...state, onboarded: true });
     }
     document.getElementById('welcome-screen').classList.add('hidden');
+    stopWelcomeLogoLoop();
+    stopWelcomeFlowLoop();
     document.getElementById('app-shell').classList.remove('hidden');
     navigateTo(targetView);
     return true;
@@ -2950,6 +3239,7 @@
     syncWelcomeFormFromState();
     document.getElementById('app-shell').classList.add('hidden');
     document.getElementById('welcome-screen').classList.remove('hidden');
+    startWelcomeLogoLoop();
   }
 
   function dismissLoadingScreen(immediate = false) {
@@ -2978,6 +3268,8 @@
     const autostart = params.get('autostart') === '1';
     if (autostart || state.onboarded) {
       enterApp('dashboard', false);
+    } else {
+      startWelcomeLogoLoop();
     }
 
     dismissLoadingScreen(autostart || isReducedMotionEnabled());

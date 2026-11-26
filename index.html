@@ -112,45 +112,82 @@
   <div id="floating-xp-layer" class="floating-xp-layer" aria-live="polite"></div>
 
   <!-- ===================================================================
-       SCREEN 1: ONBOARDING / WELCOME
+       SCREEN 1: ONBOARDING / WELCOME (Uncluttered Minimalist Signup)
        =================================================================== -->
   <section id="welcome-screen" class="welcome-screen" aria-label="Welcome to PythonLab">
-    <div class="sky-backdrop" aria-hidden="true">
-      <div class="star star-1"></div>
-      <div class="star star-2"></div>
-      <div class="star star-3"></div>
-      <div class="star star-4"></div>
-      <div class="star star-5"></div>
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="cloud cloud-3"></div>
-      <div class="floating-shape shape-1"></div>
-      <div class="floating-shape shape-2"></div>
-      <div class="floating-shape shape-3"></div>
-    </div>
-
     <div class="welcome-card">
-      <div class="welcome-brand">
-        <span class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="36" height="36">
-            <path d="M18 3C10.5 3 10.5 7 10.5 9.5V13H18.5V15H8.5C5 15 3 17.8 3 21.5C3 25.2 5 28 8.5 28H12V24C12 20.8 14.5 18 18 18H25.5C28 18 29.5 16.2 29.5 13.5V8.5C29.5 5 26 3 18 3Z" fill="#38BDF8"/>
-            <circle cx="14.5" cy="7.5" r="1.6" fill="#151B3B"/>
-            <path d="M18 33C25.5 33 25.5 29 25.5 26.5V23H17.5V21H27.5C31 21 33 18.2 33 14.5C33 10.8 31 8 27.5 8H24V12C24 15.2 21.5 18 18 18H10.5C8 18 6.5 19.8 6.5 22.5V27.5C6.5 31 10 33 18 33Z" fill="#FDE047"/>
-            <circle cx="21.5" cy="28.5" r="1.6" fill="#151B3B"/>
-          </svg>
-        </span>
-        <div>
-          <span class="welcome-logo-text">PythonLab</span>
-          <span class="welcome-tagline">Learn. Practice. Master.</span>
-        </div>
-      </div>
-
       <div class="welcome-grid">
-        <div class="welcome-copy">
-          <h1>Learn Python through adventure!</h1>
-          <p class="welcome-subtitle">
-            Set up your learner profile below to explore floating sky islands, browse the study library at your own pace, or test code in live simulators.
+        <!-- Left Minimalist Brand Stage (Same Logo + Peeking Animation, Distinct Orbital Flow Behind) -->
+        <div class="welcome-logo-showcase">
+          <div class="welcome-flow-backdrop" aria-hidden="true">
+            <div class="welcome-ambient-aura">
+              <span class="welcome-aura-orb orb-a"></span>
+              <span class="welcome-aura-orb orb-b"></span>
+            </div>
+            <canvas id="welcome-flow-canvas" class="welcome-flow-canvas"></canvas>
+          </div>
+
+          <div id="welcome-logo-stage" class="hero-logo-stage is-playing" aria-label="PythonLab">
+            <div class="hero-python-clip" aria-hidden="true">
+              <div class="hero-python-behind">
+                <svg class="hero-python-only-svg" viewBox="0 0 220 175" width="210" height="168">
+                  <defs>
+                    <linearGradient id="wbSnakeSkin" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#FFE066" />
+                      <stop offset="55%" stop-color="#F59E0B" />
+                      <stop offset="100%" stop-color="#D97706" />
+                    </linearGradient>
+                    <linearGradient id="wbSnakeBelly" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#FEF3C7" />
+                      <stop offset="100%" stop-color="#FDE68A" />
+                    </linearGradient>
+                    <linearGradient id="wbHoodieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#7C3AED" />
+                      <stop offset="60%" stop-color="#4F46E5" />
+                      <stop offset="100%" stop-color="#3730A3" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M62 126 C56 146 56 168 68 175 L152 175 C164 168 164 146 158 126 Z" fill="url(#wbHoodieGrad)" />
+                  <path d="M58 106 C54 72 76 52 110 52 C144 52 166 72 162 106 C158 126 142 134 110 134 C78 134 62 126 58 106 Z" fill="url(#wbHoodieGrad)" stroke="#38BDF8" stroke-width="3.5" />
+                  <ellipse cx="110" cy="94" rx="42" ry="34" fill="url(#wbSnakeSkin)" />
+                  <path d="M76 102 C86 122 134 122 144 102 C132 110 88 110 76 102 Z" fill="url(#wbSnakeBelly)" />
+                  <circle cx="92" cy="88" r="12.5" fill="#FFFFFF" stroke="#151B3B" stroke-width="2.4" />
+                  <circle cx="94" cy="88" r="6" fill="#151B3B" />
+                  <circle cx="96" cy="85" r="2.4" fill="#FFFFFF" />
+                  <ellipse class="mascot-eye-lid" cx="92" cy="88" rx="11.5" ry="11.5" fill="#F59E0B" />
+                  <circle cx="128" cy="88" r="12.5" fill="#FFFFFF" stroke="#151B3B" stroke-width="2.4" />
+                  <circle cx="126" cy="88" r="6" fill="#151B3B" />
+                  <circle cx="128" cy="85" r="2.4" fill="#FFFFFF" />
+                  <ellipse class="mascot-eye-lid" cx="128" cy="88" rx="11.5" ry="11.5" fill="#F59E0B" />
+                  <path d="M104 88 L116 88" stroke="#151B3B" stroke-width="2.4" stroke-linecap="round" />
+                  <ellipse cx="76" cy="101" rx="6.5" ry="3.8" fill="#FB7185" opacity="0.55" />
+                  <ellipse cx="144" cy="101" rx="6.5" ry="3.8" fill="#FB7185" opacity="0.55" />
+                  <path d="M97 106 Q110 116 123 106" fill="none" stroke="#151B3B" stroke-width="3.2" stroke-linecap="round" />
+                  <circle cx="66" cy="138" r="8.5" fill="url(#wbSnakeSkin)" stroke="#B45309" stroke-width="1.6" />
+                  <circle cx="154" cy="138" r="8.5" fill="url(#wbSnakeSkin)" stroke="#B45309" stroke-width="1.6" />
+                </svg>
+              </div>
+            </div>
+
+            <h1 class="hero-wordmark welcome-wordmark" aria-label="PythonLab">
+              <span class="hw-char hw-python" style="--char-i: 0">P</span><span class="hw-char hw-python" style="--char-i: 1">y</span><span class="hw-char hw-python" style="--char-i: 2">t</span><span class="hw-char hw-python" style="--char-i: 3">h</span><span class="hw-char hw-python" style="--char-i: 4">o</span><span class="hw-char hw-python" style="--char-i: 5">n</span><span class="hw-char hw-lab" style="--char-i: 6">L</span><span class="hw-char hw-lab" style="--char-i: 7">a</span><span class="hw-char hw-lab" style="--char-i: 8">b</span>
+            </h1>
+          </div>
+
+          <p class="welcome-stage-tagline">Learn · Practice · Master</p>
+          <p id="welcome-speech-bubble" class="welcome-stage-caption">
+            Hi! I'm Pybie — choose your profile to begin.
           </p>
+        </div>
+
+        <!-- Right Uncluttered Signup Form -->
+        <div class="welcome-copy">
+          <div class="welcome-form-header">
+            <h2>Create your profile</h2>
+            <p class="welcome-subtitle">
+              Pick a name and companion to begin learning Python at your own pace.
+            </p>
+          </div>
 
           <form id="welcome-profile-form" class="welcome-profile-form">
             <label class="welcome-field">
@@ -159,54 +196,48 @@
                 id="welcome-name-input"
                 type="text"
                 maxlength="24"
-                placeholder="Enter your name (e.g. Maya)"
+                placeholder="e.g. Maya"
                 autocomplete="name"
                 required
               />
             </label>
 
             <div class="welcome-field">
-              <span class="welcome-field-label">Choose Your Profile</span>
+              <span class="welcome-field-label">Companion</span>
               <div id="welcome-avatar-picker" class="welcome-avatar-grid" role="radiogroup" aria-label="Choose your profile avatar">
                 <button type="button" class="welcome-avatar-card active" data-welcome-avatar="hoodie" role="radio" aria-checked="true">
                   <span class="wa-emoji" aria-hidden="true">🐍</span>
                   <span class="wa-name">Pybie</span>
-                  <span class="wa-role">Curious Coder</span>
                 </button>
                 <button type="button" class="welcome-avatar-card" data-welcome-avatar="wizard" role="radio" aria-checked="false">
                   <span class="wa-emoji" aria-hidden="true">🧙</span>
                   <span class="wa-name">Wizard</span>
-                  <span class="wa-role">Logic Mage</span>
                 </button>
                 <button type="button" class="welcome-avatar-card" data-welcome-avatar="cyber" role="radio" aria-checked="false">
                   <span class="wa-emoji" aria-hidden="true">🤖</span>
                   <span class="wa-name">Cyber Bot</span>
-                  <span class="wa-role">Loop Builder</span>
                 </button>
                 <button type="button" class="welcome-avatar-card" data-welcome-avatar="star" role="radio" aria-checked="false">
                   <span class="wa-emoji" aria-hidden="true">⭐</span>
                   <span class="wa-name">Star</span>
-                  <span class="wa-role">Fast Learner</span>
                 </button>
                 <button type="button" class="welcome-avatar-card" data-welcome-avatar="fox" role="radio" aria-checked="false">
                   <span class="wa-emoji" aria-hidden="true">🦊</span>
                   <span class="wa-name">Swift Fox</span>
-                  <span class="wa-role">Clever Solver</span>
                 </button>
                 <button type="button" class="welcome-avatar-card" data-welcome-avatar="rocket" role="radio" aria-checked="false">
                   <span class="wa-emoji" aria-hidden="true">🚀</span>
                   <span class="wa-name">Explorer</span>
-                  <span class="wa-role">Sky Voyager</span>
                 </button>
               </div>
             </div>
 
             <div class="welcome-split-options">
               <div class="welcome-field">
-                <span class="welcome-field-label">Experience Level</span>
+                <span class="welcome-field-label">Experience</span>
                 <div class="welcome-seg-group" role="radiogroup" aria-label="Experience level">
-                  <button type="button" class="welcome-seg-btn active" data-welcome-exp="beginner">New to Python</button>
-                  <button type="button" class="welcome-seg-btn" data-welcome-exp="basics">Know Basics</button>
+                  <button type="button" class="welcome-seg-btn active" data-welcome-exp="beginner">Beginner</button>
+                  <button type="button" class="welcome-seg-btn" data-welcome-exp="basics">Basics</button>
                   <button type="button" class="welcome-seg-btn" data-welcome-exp="refresher">Refresher</button>
                 </div>
               </div>
@@ -222,40 +253,19 @@
             </div>
 
             <div class="welcome-actions">
-              <button id="btn-start-learning" type="submit" class="btn-3d btn-primary btn-lg">
+              <button id="btn-start-learning" type="submit" class="btn-3d btn-primary btn-lg welcome-primary-cta">
                 Start Learning →
               </button>
-              <button id="btn-start-library" type="button" class="btn-3d btn-secondary btn-lg">
-                📚 Open Library (No Quiz)
-              </button>
-              <button id="btn-existing-account" type="button" class="btn-3d btn-ghost btn-lg hidden">
-                Continue Existing Profile
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div class="welcome-mascot-stage">
-          <div class="welcome-art-frame">
-            <img
-              src="src/assets/images/welcome_island_hero_1795673318155.jpg"
-              alt="Pybie the Python mascot coding on a floating sky island with a castle in the distance"
-              class="welcome-hero-img"
-              referrerPolicy="no-referrer"
-              onerror="this.style.display='none'; document.getElementById('welcome-svg-fallback').classList.remove('hidden');"
-            />
-            <div id="welcome-svg-fallback" class="welcome-svg-fallback hidden">
-              <div class="mascot-speech-bubble">Hi! I'm Pybie — ready to code?</div>
-              <div id="welcome-mascot-slot" class="mascot-container mascot-idle"></div>
-              <div class="welcome-island-base" aria-hidden="true">
-                <div class="island-grass"></div>
-                <div class="island-rock"></div>
+              <div class="welcome-secondary-actions">
+                <button id="btn-start-library" type="button" class="welcome-text-action">
+                  Browse Study Library without quizzes
+                </button>
+                <button id="btn-existing-account" type="button" class="welcome-text-action hidden">
+                  Continue existing profile
+                </button>
               </div>
             </div>
-          </div>
-          <div id="welcome-speech-bubble" class="mascot-speech-bubble welcome-bubble-overlay">
-            Hi! I'm Pybie — ready to code?
-          </div>
+          </form>
         </div>
       </div>
     </div>
