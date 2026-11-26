@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PythonLab — Learn. Practice. Master.</title>
+  <meta name="description" content="PythonLab — Learn. Practice. Master. A gamified interactive Python learning adventure with a floating island map, animated mascot, lessons, challenges, and live simulators." />
+  <meta property="og:title" content="PythonLab — Learn. Practice. Master." />
+  <meta property="og:description" content="Learn Python through an interactive floating island adventure, animated lessons, challenges, and live simulators." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Initial Loading Overlay: Python Waving -->
+  <div id="app-loading-screen" class="app-loading-screen" role="status" aria-live="polite" aria-label="Loading PythonLab">
+    <svg class="loading-flow-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="ldFlowStrokeA" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7C3AED" stop-opacity="0" />
+          <stop offset="30%" stop-color="#7C3AED" stop-opacity="0.16" />
+          <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="ldFlowStrokeB" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0" />
+          <stop offset="35%" stop-color="#D97706" stop-opacity="0.12" />
+          <stop offset="70%" stop-color="#4F46E5" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <g class="loading-flow-group-a">
+        <path d="M-120 460 C 260 340, 520 580, 860 440 C 1140 325, 1320 480, 1580 390" fill="none" stroke="url(#ldFlowStrokeA)" stroke-width="1.4" />
+        <path d="M-120 492 C 280 375, 540 605, 880 468 C 1160 355, 1340 505, 1580 420" fill="none" stroke="url(#ldFlowStrokeA)" stroke-width="1" />
+        <path d="M-120 524 C 300 410, 560 630, 900 496 C 1180 385, 1360 530, 1580 450" fill="none" stroke="url(#ldFlowStrokeB)" stroke-width="0.9" />
+      </g>
+      <g class="loading-flow-group-b">
+        <path d="M-120 390 C 240 510, 560 310, 920 445 C 1180 545, 1360 380, 1580 465" fill="none" stroke="url(#ldFlowStrokeB)" stroke-width="1.2" />
+        <path d="M-120 422 C 260 538, 580 340, 940 472 C 1200 570, 1380 408, 1580 492" fill="none" stroke="url(#ldFlowStrokeA)" stroke-width="0.9" />
+      </g>
+    </svg>
+    <div class="loading-stage">
+      <div class="loading-python-wrap" aria-hidden="true">
+        <svg class="loading-python-svg" viewBox="0 0 220 220" width="168" height="168">
+          <defs>
+            <linearGradient id="ldSnakeSkin" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFE066" />
+              <stop offset="55%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#D97706" />
+            </linearGradient>
+            <linearGradient id="ldSnakeBelly" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FEF3C7" />
+              <stop offset="100%" stop-color="#FDE68A" />
+            </linearGradient>
+            <linearGradient id="ldHoodieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7C3AED" />
+              <stop offset="55%" stop-color="#4F46E5" />
+              <stop offset="100%" stop-color="#3730A3" />
+            </linearGradient>
+            <linearGradient id="ldHoodRim" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="100%" stop-color="#818CF8" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="110" cy="202" rx="54" ry="9" fill="#151B3B" opacity="0.14" />
+          <path d="M156 172 C190 172 196 144 176 134 C162 128 152 142 158 154 C162 162 178 160 176 148" fill="none" stroke="url(#ldSnakeSkin)" stroke-width="17" stroke-linecap="round" />
+          <path d="M58 174 C36 174 30 192 56 196 C88 201 138 200 162 188 C178 180 172 166 154 166" fill="url(#ldSnakeSkin)" stroke="#B45309" stroke-width="2" />
+          <path d="M62 114 C52 134 50 176 66 184 C88 192 134 192 154 184 C168 176 168 134 156 114 Z" fill="url(#ldHoodieGrad)" />
+          <path d="M82 152 Q110 156 138 152 L142 174 Q110 179 78 174 Z" fill="#312E81" opacity="0.45" />
+          <path d="M96 122 L93 144" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M124 122 L127 144" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+          <circle cx="93" cy="146" r="3" fill="#FDE047" />
+          <circle cx="127" cy="146" r="3" fill="#FDE047" />
+          <path d="M58 96 C54 62 76 42 110 42 C144 42 166 62 162 96 C158 118 142 126 110 126 C78 126 62 118 58 96 Z" fill="url(#ldHoodieGrad)" stroke="url(#ldHoodRim)" stroke-width="4" />
+          <ellipse cx="110" cy="84" rx="42" ry="34" fill="url(#ldSnakeSkin)" />
+          <path d="M76 92 C86 112 134 112 144 92 C132 100 88 100 76 92 Z" fill="url(#ldSnakeBelly)" />
+          <path d="M64 82 C64 44 156 44 156 82" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" />
+          <rect x="55" y="70" width="14" height="28" rx="7" fill="#7C3AED" stroke="#C4B5FD" stroke-width="2" />
+          <rect x="151" y="70" width="14" height="28" rx="7" fill="#7C3AED" stroke="#C4B5FD" stroke-width="2" />
+          <ellipse cx="78" cy="92" rx="7" ry="4" fill="#FB7185" opacity="0.55" />
+          <ellipse cx="142" cy="92" rx="7" ry="4" fill="#FB7185" opacity="0.55" />
+          <circle cx="92" cy="78" r="11" fill="#FFFFFF" stroke="#151B3B" stroke-width="2" />
+          <circle cx="94" cy="78" r="6" fill="#151B3B" />
+          <circle cx="96" cy="75" r="2.4" fill="#FFFFFF" />
+          <ellipse class="mascot-eye-lid" cx="92" cy="78" rx="11" ry="11" fill="#F59E0B" />
+          <circle cx="128" cy="78" r="11" fill="#FFFFFF" stroke="#151B3B" stroke-width="2" />
+          <circle cx="126" cy="78" r="6" fill="#151B3B" />
+          <circle cx="128" cy="75" r="2.4" fill="#FFFFFF" />
+          <ellipse class="mascot-eye-lid" cx="128" cy="78" rx="11" ry="11" fill="#F59E0B" />
+          <path d="M97 96 Q110 107 123 96" fill="none" stroke="#151B3B" stroke-width="3.2" stroke-linecap="round" />
+          <!-- Left Resting Arm -->
+          <path d="M62 128 C44 134 42 150 56 154 C64 156 68 148 68 140" fill="url(#ldHoodieGrad)" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
+          <circle cx="54" cy="152" r="7" fill="url(#ldSnakeSkin)" />
+          <!-- Right Waving Arm -->
+          <g class="loading-wave-arm">
+            <path d="M156 128 C178 118 192 98 184 82 C179 73 166 78 164 90 C161 104 156 116 150 124" fill="url(#ldHoodieGrad)" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
+            <circle cx="182" cy="80" r="8.5" fill="url(#ldSnakeSkin)" stroke="#B45309" stroke-width="1.5" />
+          </g>
+        </svg>
+      </div>
+      <div class="loading-wordmark">
+        <span>Python</span><span class="loading-word-accent">Lab</span>
+      </div>
+      <div class="loading-progress-rail" aria-hidden="true">
+        <div class="loading-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Particle / Confetti / Floating XP Overlay -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="floating-xp-layer" class="floating-xp-layer" aria-live="polite"></div>
+
+  <!-- ===================================================================
+       SCREEN 1: ONBOARDING / WELCOME
+       =================================================================== -->
+  <section id="welcome-screen" class="welcome-screen" aria-label="Welcome to PythonLab">
+    <div class="sky-backdrop" aria-hidden="true">
+      <div class="star star-1"></div>
+      <div class="star star-2"></div>
+      <div class="star star-3"></div>
+      <div class="star star-4"></div>
+      <div class="star star-5"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+      <div class="floating-shape shape-1"></div>
+      <div class="floating-shape shape-2"></div>
+      <div class="floating-shape shape-3"></div>
+    </div>
+
+    <div class="welcome-card">
+      <div class="welcome-brand">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36">
+            <path d="M18 3C10.5 3 10.5 7 10.5 9.5V13H18.5V15H8.5C5 15 3 17.8 3 21.5C3 25.2 5 28 8.5 28H12V24C12 20.8 14.5 18 18 18H25.5C28 18 29.5 16.2 29.5 13.5V8.5C29.5 5 26 3 18 3Z" fill="#38BDF8"/>
+            <circle cx="14.5" cy="7.5" r="1.6" fill="#151B3B"/>
+            <path d="M18 33C25.5 33 25.5 29 25.5 26.5V23H17.5V21H27.5C31 21 33 18.2 33 14.5C33 10.8 31 8 27.5 8H24V12C24 15.2 21.5 18 18 18H10.5C8 18 6.5 19.8 6.5 22.5V27.5C6.5 31 10 33 18 33Z" fill="#FDE047"/>
+            <circle cx="21.5" cy="28.5" r="1.6" fill="#151B3B"/>
+          </svg>
+        </span>
+        <div>
+          <span class="welcome-logo-text">PythonLab</span>
+          <span class="welcome-tagline">Learn. Practice. Master.</span>
+        </div>
+      </div>
+
+      <div class="welcome-grid">
+        <div class="welcome-copy">
+          <h1>Learn Python through adventure!</h1>
+          <p class="welcome-subtitle">
+            Set up your learner profile below to explore floating sky islands, browse the study library at your own pace, or test code in live simulators.
+          </p>
+
+          <form id="welcome-profile-form" class="welcome-profile-form">
+            <label class="welcome-field">
+              <span class="welcome-field-label">Your Name</span>
+              <input
+                id="welcome-name-input"
+                type="text"
+                maxlength="24"
+                placeholder="Enter your name (e.g. Maya)"
+                autocomplete="name"
+                required
+              />
+            </label>
+
+            <div class="welcome-field">
+              <span class="welcome-field-label">Choose Your Profile</span>
+              <div id="welcome-avatar-picker" class="welcome-avatar-grid" role="radiogroup" aria-label="Choose your profile avatar">
+                <button type="button" class="welcome-avatar-card active" data-welcome-avatar="hoodie" role="radio" aria-checked="true">
+                  <span class="wa-emoji" aria-hidden="true">🐍</span>
+                  <span class="wa-name">Pybie</span>
+                  <span class="wa-role">Curious Coder</span>
+                </button>
+                <button type="button" class="welcome-avatar-card" data-welcome-avatar="wizard" role="radio" aria-checked="false">
+                  <span class="wa-emoji" aria-hidden="true">🧙</span>
+                  <span class="wa-name">Wizard</span>
+                  <span class="wa-role">Logic Mage</span>
+                </button>
+                <button type="button" class="welcome-avatar-card" data-welcome-avatar="cyber" role="radio" aria-checked="false">
+                  <span class="wa-emoji" aria-hidden="true">🤖</span>
+                  <span class="wa-name">Cyber Bot</span>
+                  <span class="wa-role">Loop Builder</span>
+                </button>
+                <button type="button" class="welcome-avatar-card" data-welcome-avatar="star" role="radio" aria-checked="false">
+                  <span class="wa-emoji" aria-hidden="true">⭐</span>
+                  <span class="wa-name">Star</span>
+                  <span class="wa-role">Fast Learner</span>
+                </button>
+                <button type="button" class="welcome-avatar-card" data-welcome-avatar="fox" role="radio" aria-checked="false">
+                  <span class="wa-emoji" aria-hidden="true">🦊</span>
+                  <span class="wa-name">Swift Fox</span>
+                  <span class="wa-role">Clever Solver</span>
+                </button>
+                <button type="button" class="welcome-avatar-card" data-welcome-avatar="rocket" role="radio" aria-checked="false">
+                  <span class="wa-emoji" aria-hidden="true">🚀</span>
+                  <span class="wa-name">Explorer</span>
+                  <span class="wa-role">Sky Voyager</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="welcome-split-options">
+              <div class="welcome-field">
+                <span class="welcome-field-label">Experience Level</span>
+                <div class="welcome-seg-group" role="radiogroup" aria-label="Experience level">
+                  <button type="button" class="welcome-seg-btn active" data-welcome-exp="beginner">New to Python</button>
+                  <button type="button" class="welcome-seg-btn" data-welcome-exp="basics">Know Basics</button>
+                  <button type="button" class="welcome-seg-btn" data-welcome-exp="refresher">Refresher</button>
+                </div>
+              </div>
+
+              <div class="welcome-field">
+                <span class="welcome-field-label">Daily Goal</span>
+                <div class="welcome-seg-group" role="radiogroup" aria-label="Daily goal">
+                  <button type="button" class="welcome-seg-btn" data-welcome-goal="1">1 / day</button>
+                  <button type="button" class="welcome-seg-btn active" data-welcome-goal="3">3 / day</button>
+                  <button type="button" class="welcome-seg-btn" data-welcome-goal="5">5 / day</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="welcome-actions">
+              <button id="btn-start-learning" type="submit" class="btn-3d btn-primary btn-lg">
+                Start Learning →
+              </button>
+              <button id="btn-start-library" type="button" class="btn-3d btn-secondary btn-lg">
+                📚 Open Library (No Quiz)
+              </button>
+              <button id="btn-existing-account" type="button" class="btn-3d btn-ghost btn-lg hidden">
+                Continue Existing Profile
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="welcome-mascot-stage">
+          <div class="welcome-art-frame">
+            <img
+              src="src/assets/images/welcome_island_hero_1795673318155.jpg"
+              alt="Pybie the Python mascot coding on a floating sky island with a castle in the distance"
+              class="welcome-hero-img"
+              referrerPolicy="no-referrer"
+              onerror="this.style.display='none'; document.getElementById('welcome-svg-fallback').classList.remove('hidden');"
+            />
+            <div id="welcome-svg-fallback" class="welcome-svg-fallback hidden">
+              <div class="mascot-speech-bubble">Hi! I'm Pybie — ready to code?</div>
+              <div id="welcome-mascot-slot" class="mascot-container mascot-idle"></div>
+              <div class="welcome-island-base" aria-hidden="true">
+                <div class="island-grass"></div>
+                <div class="island-rock"></div>
+              </div>
+            </div>
+          </div>
+          <div id="welcome-speech-bubble" class="mascot-speech-bubble welcome-bubble-overlay">
+            Hi! I'm Pybie — ready to code?
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       MAIN APPLICATION SHELL (Sidebar + Header + Viewports + Mobile Nav)
+       =================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Desktop / Tablet Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-top">
+        <button id="brand-home-btn" type="button" class="brand-lockup" aria-label="PythonLab Home">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32">
+              <path d="M18 3C10.5 3 10.5 7 10.5 9.5V13H18.5V15H8.5C5 15 3 17.8 3 21.5C3 25.2 5 28 8.5 28H12V24C12 20.8 14.5 18 18 18H25.5C28 18 29.5 16.2 29.5 13.5V8.5C29.5 5 26 3 18 3Z" fill="#38BDF8"/>
+              <circle cx="14.5" cy="7.5" r="1.6" fill="#151B3B"/>
+              <path d="M18 33C25.5 33 25.5 29 25.5 26.5V23H17.5V21H27.5C31 21 33 18.2 33 14.5C33 10.8 31 8 27.5 8H24V12C24 15.2 21.5 18 18 18H10.5C8 18 6.5 19.8 6.5 22.5V27.5C6.5 31 10 33 18 33Z" fill="#FDE047"/>
+              <circle cx="21.5" cy="28.5" r="1.6" fill="#151B3B"/>
+            </svg>
+          </span>
+          <span class="brand-text-group">
+            <span class="brand-name">PythonLab</span>
+            <span class="brand-sub">Learn · Practice · Master</span>
+          </span>
+        </button>
+
+        <button id="sidebar-close-btn" type="button" class="icon-btn sidebar-close-btn" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sections">
+        <button type="button" class="nav-item active" data-nav="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="map">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>Learning Path</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="library">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Library</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="simulators">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6l4.5 7.8A2 2 0 0 1 17.8 20H6.2a2 2 0 0 1-1.7-3.2L9 9V3z"/><line x1="8" y1="3" x2="16" y2="3"/></svg>
+          <span>Simulators</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="intelligence">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6l-.7 3H9l-.7-3A7 7 0 0 1 12 2z"/><path d="M9 21h6"/></svg>
+          <span>Intelligence</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="coach">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>AI Coach</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="practice">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Practice</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="playground">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Playground</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="achievements">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          <span>Achievements</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="leaderboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Leaderboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="profile">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-goal-card">
+        <div class="sg-header">
+          <span>🎯 Daily Goal</span>
+          <span id="sidebar-goal-text" class="tabular-nums">0 / 3 lessons</span>
+        </div>
+        <div class="progress-track">
+          <div id="sidebar-goal-fill" class="progress-fill progress-orange" style="width: 0%"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-column">
+      <!-- Top HUD Header -->
+      <header class="top-header" id="main-top-header">
+        <div class="header-left">
+          <button id="mobile-menu-btn" type="button" class="icon-btn mobile-menu-btn" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="header-greeting">
+            <h2 id="header-greeting-title">Hey, Learner! 👋</h2>
+            <p id="header-greeting-sub">Ready for today's Python adventure?</p>
+          </div>
+        </div>
+
+        <div class="header-stats">
+          <button id="stat-streak-btn" type="button" class="stat-badge stat-streak" aria-label="Daily learning streak">
+            <span class="stat-emoji" aria-hidden="true">🔥</span>
+            <span id="hud-streak" class="tabular-nums">0-day streak</span>
+          </button>
+          <button id="stat-xp-btn" type="button" class="stat-badge stat-xp" aria-label="Experience points">
+            <span class="stat-emoji" aria-hidden="true">💎</span>
+            <span id="hud-xp" class="tabular-nums">0 XP</span>
+          </button>
+          <button id="stat-hearts-btn" type="button" class="stat-badge stat-hearts" aria-label="Hearts remaining">
+            <span class="stat-emoji" aria-hidden="true">❤️</span>
+            <span id="hud-hearts" class="tabular-nums">5</span>
+          </button>
+
+          <button id="sound-toggle-header" type="button" class="icon-btn is-sound-on" aria-pressed="true" aria-label="Mute sound effects" title="Sound On — Click to mute">
+            <span id="sound-icon-span" class="sound-icon-wrap" aria-hidden="true"></span>
+          </button>
+          <button id="theme-toggle-header" type="button" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <span id="theme-icon-span" aria-hidden="true">🌙</span>
+          </button>
+
+          <div class="notif-wrapper">
+            <button id="notif-btn" type="button" class="icon-btn" aria-label="Notifications" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="notif-dot" class="notif-dot hidden"></span>
+            </button>
+            <div id="notif-popover" class="notif-popover hidden" role="region" aria-label="Notifications">
+              <div class="notif-popover-header">
+                <strong>Activity Feed</strong>
+                <button id="notif-clear-btn" type="button" class="text-link">Mark read</button>
+              </div>
+              <ul id="notif-list" class="notif-list"></ul>
+            </div>
+          </div>
+
+          <button id="header-avatar-btn" type="button" class="avatar-btn" aria-label="Open profile">
+            <span id="header-avatar-preview">🐍</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Screen Views -->
+      <main id="main-viewport" class="main-viewport">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view-section" aria-label="Dashboard">
+          <div class="dashboard-layout">
+            <!-- Left Minimalist Flowing Hero Logo Stage -->
+            <div class="adventure-hero-card hero-minimal-stage">
+              <div class="hero-flow-backdrop" aria-hidden="true">
+                <div class="hero-ambient-aura">
+                  <span class="hero-aura-orb orb-warm"></span>
+                  <span class="hero-aura-orb orb-indigo"></span>
+                  <span class="hero-aura-orb orb-sky"></span>
+                </div>
+                <div class="hero-dot-veil"></div>
+                <canvas id="hero-flow-canvas" class="hero-flow-canvas"></canvas>
+              </div>
+              <div id="hero-logo-stage" class="hero-logo-stage is-playing" aria-label="PythonLab">
+                <!-- Only the Python character peeking cleanly from behind the PythonLab logo -->
+                <div class="hero-python-clip" aria-hidden="true">
+                  <div class="hero-python-behind">
+                    <svg class="hero-python-only-svg" viewBox="0 0 220 175" width="210" height="168">
+                      <defs>
+                        <linearGradient id="hbSnakeSkin" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#FFE066" />
+                          <stop offset="55%" stop-color="#F59E0B" />
+                          <stop offset="100%" stop-color="#D97706" />
+                        </linearGradient>
+                        <linearGradient id="hbSnakeBelly" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stop-color="#FEF3C7" />
+                          <stop offset="100%" stop-color="#FDE68A" />
+                        </linearGradient>
+                        <linearGradient id="hbHoodieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#7C3AED" />
+                          <stop offset="60%" stop-color="#4F46E5" />
+                          <stop offset="100%" stop-color="#3730A3" />
+                        </linearGradient>
+                      </defs>
+                      <!-- Upper torso & hoodie neck tucked behind logo -->
+                      <path d="M62 126 C56 146 56 168 68 175 L152 175 C164 168 164 146 158 126 Z" fill="url(#hbHoodieGrad)" />
+                      <path d="M58 106 C54 72 76 52 110 52 C144 52 166 72 162 106 C158 126 142 134 110 134 C78 134 62 126 58 106 Z" fill="url(#hbHoodieGrad)" stroke="#38BDF8" stroke-width="3.5" />
+                      <!-- Snake Head -->
+                      <ellipse cx="110" cy="94" rx="42" ry="34" fill="url(#hbSnakeSkin)" />
+                      <path d="M76 102 C86 122 134 122 144 102 C132 110 88 110 76 102 Z" fill="url(#hbSnakeBelly)" />
+                      <!-- Round Glasses -->
+                      <circle cx="92" cy="88" r="12.5" fill="#FFFFFF" stroke="#151B3B" stroke-width="2.4" />
+                      <circle cx="94" cy="88" r="6" fill="#151B3B" />
+                      <circle cx="96" cy="85" r="2.4" fill="#FFFFFF" />
+                      <ellipse class="mascot-eye-lid" cx="92" cy="88" rx="11.5" ry="11.5" fill="#F59E0B" />
+                      <circle cx="128" cy="88" r="12.5" fill="#FFFFFF" stroke="#151B3B" stroke-width="2.4" />
+                      <circle cx="126" cy="88" r="6" fill="#151B3B" />
+                      <circle cx="128" cy="85" r="2.4" fill="#FFFFFF" />
+                      <ellipse class="mascot-eye-lid" cx="128" cy="88" rx="11.5" ry="11.5" fill="#F59E0B" />
+                      <path d="M104 88 L116 88" stroke="#151B3B" stroke-width="2.4" stroke-linecap="round" />
+                      <!-- Cheek Blush & Friendly Smile -->
+                      <ellipse cx="76" cy="101" rx="6.5" ry="3.8" fill="#FB7185" opacity="0.55" />
+                      <ellipse cx="144" cy="101" rx="6.5" ry="3.8" fill="#FB7185" opacity="0.55" />
+                      <path d="M97 106 Q110 116 123 106" fill="none" stroke="#151B3B" stroke-width="3.2" stroke-linecap="round" />
+                      <!-- Curious peeking little paws / hands -->
+                      <circle cx="66" cy="138" r="8.5" fill="url(#hbSnakeSkin)" stroke="#B45309" stroke-width="1.6" />
+                      <circle cx="154" cy="138" r="8.5" fill="url(#hbSnakeSkin)" stroke="#B45309" stroke-width="1.6" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- One Big Bold Distinct Letter-by-Letter PythonLab Logo -->
+                <h1 class="hero-wordmark" aria-label="PythonLab">
+                  <span class="hw-char hw-python" style="--char-i: 0">P</span><span class="hw-char hw-python" style="--char-i: 1">y</span><span class="hw-char hw-python" style="--char-i: 2">t</span><span class="hw-char hw-python" style="--char-i: 3">h</span><span class="hw-char hw-python" style="--char-i: 4">o</span><span class="hw-char hw-python" style="--char-i: 5">n</span><span class="hw-char hw-lab" style="--char-i: 6">L</span><span class="hw-char hw-lab" style="--char-i: 7">a</span><span class="hw-char hw-lab" style="--char-i: 8">b</span>
+                </h1>
+              </div>
+            </div>
+
+            <!-- Right Summary Stack -->
+            <div class="dashboard-side-cards">
+              <div class="game-card continue-card">
+                <div class="continue-card-head">
+                  <img
+                    src="src/assets/images/mascot_teacher_1795673318689.jpg"
+                    alt="Pybie tutor wearing graduation cap"
+                    class="mascot-thumb-img"
+                    referrerPolicy="no-referrer"
+                    onerror="this.style.display='none'"
+                  />
+                  <div>
+                    <div class="card-kicker">Continue Learning</div>
+                    <h3 id="dash-current-module">Module 08: Conditional Statements</h3>
+                    <p id="dash-current-lesson" class="muted-text">Next: Comparison Operators</p>
+                  </div>
+                </div>
+                <div class="progress-ring-row">
+                  <div class="progress-meta">
+                    <span>Module Progress</span>
+                    <strong id="dash-module-percent" class="tabular-nums">0%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div id="dash-module-bar" class="progress-fill progress-green" style="width: 0%"></div>
+                  </div>
+                </div>
+                <button id="dash-continue-btn" type="button" class="btn-3d btn-primary btn-full">
+                  Continue Learning →
+                </button>
+              </div>
+
+              <div class="game-card daily-goal-card">
+                <div class="card-row-between">
+                  <div>
+                    <div class="card-kicker">Daily Goal</div>
+                    <h3 id="dash-daily-title">Complete 3 lessons today</h3>
+                  </div>
+                  <span id="dash-daily-count" class="goal-fraction tabular-nums">0 / 3</span>
+                </div>
+                <div class="progress-track">
+                  <div id="dash-daily-bar" class="progress-fill progress-orange" style="width: 0%"></div>
+                </div>
+                <p id="dash-daily-hint" class="muted-text small-text">Complete 3 lessons to hit today's goal!</p>
+              </div>
+
+              <div class="game-card dash-achievements-card">
+                <div class="card-row-between">
+                  <h3>Achievements</h3>
+                  <button type="button" class="text-link" data-goto="achievements">View all</button>
+                </div>
+                <div id="dash-achievements-grid" class="mini-badges-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Daily Challenge + Quick Access -->
+          <div class="dashboard-bottom-row">
+            <div class="game-card daily-challenge-card">
+              <div class="card-row-between">
+                <div>
+                  <div class="card-kicker">Daily Challenge · <span id="daily-challenge-diff">Medium</span></div>
+                  <h3 id="daily-challenge-title">Predict the Python Output</h3>
+                </div>
+                <span class="xp-reward-tag tabular-nums">+25 XP</span>
+              </div>
+              <pre class="code-block compact-code"><code id="daily-challenge-code"></code></pre>
+              <div class="daily-challenge-footer">
+                <span id="daily-challenge-prompt" class="muted-text"></span>
+                <button id="dash-daily-challenge-btn" type="button" class="btn-3d btn-blue">
+                  Solve Challenge →
+                </button>
+              </div>
+            </div>
+
+            <div class="game-card quick-access-card">
+              <h3>Quick Access</h3>
+              <div class="quick-access-grid">
+                <button type="button" class="qa-tile qa-purple" data-goto="intelligence">
+                  <span class="qa-icon" aria-hidden="true">🧠</span>
+                  <strong>Intelligence</strong>
+                  <span>Weakness &amp; Path</span>
+                </button>
+                <button type="button" class="qa-tile qa-blue" data-goto="coach">
+                  <span class="qa-icon" aria-hidden="true">💬</span>
+                  <strong>AI Coach</strong>
+                  <span>Personal Tutor</span>
+                </button>
+                <button type="button" class="qa-tile qa-teal" data-goto="library">
+                  <span class="qa-icon" aria-hidden="true">📚</span>
+                  <strong>Library</strong>
+                  <span>Read &amp; Flashcards</span>
+                </button>
+                <button type="button" class="qa-tile qa-green" data-goto="practice">
+                  <span class="qa-icon" aria-hidden="true">🎯</span>
+                  <strong>Practice</strong>
+                  <span>Challenges</span>
+                </button>
+                <button type="button" class="qa-tile qa-orange" data-goto="simulators">
+                  <span class="qa-icon" aria-hidden="true">🧪</span>
+                  <strong>Simulators</strong>
+                  <span>5 Visual Labs</span>
+                </button>
+                <button type="button" class="qa-tile qa-pink" data-goto="playground">
+                  <span class="qa-icon" aria-hidden="true">💻</span>
+                  <strong>Playground</strong>
+                  <span>Code Sandbox</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Your Learning Intelligence Summary Card -->
+          <div id="dash-intelligence-card" class="game-card dash-intelligence-card">
+            <!-- Populated dynamically by script.js from live concept telemetry -->
+          </div>
+        </section>
+
+        <!-- 1B. YOUR LEARNING INTELLIGENCE (Adaptive Analysis, Radar, Path, Studio & Smart Practice) -->
+        <section id="view-intelligence" class="view-section hidden" aria-label="Your Learning Intelligence">
+          <div class="section-header-bar">
+            <div>
+              <h1>Your Learning Intelligence</h1>
+              <p class="muted-text">Real-time concept mastery, weakness detection, adaptive explanations, and personalized practice.</p>
+            </div>
+            <div class="intel-header-actions">
+              <span id="intel-difficulty-badge" class="intel-tier-readout tabular-nums">Difficulty: Beginner</span>
+              <button id="intel-diagnostic-btn" type="button" class="btn-3d btn-secondary">
+                Diagnostic Check
+              </button>
+              <button id="intel-reset-analytics-btn" type="button" class="btn-3d btn-ghost">
+                Reset Insights
+              </button>
+              <button id="intel-open-coach-btn" type="button" class="btn-3d btn-primary">
+                Ask AI Coach →
+              </button>
+            </div>
+          </div>
+
+          <!-- Diagnostic Assessment Panel (toggled on demand or for fresh learners) -->
+          <div id="intel-diagnostic-panel" class="game-card intel-diagnostic-panel hidden"></div>
+
+          <!-- Empty / Insufficient Data Banner -->
+          <div id="intel-calibration-banner" class="game-card intel-calibration-banner hidden"></div>
+
+          <!-- Overview Telemetry Row: Mastery Ring, Skill Radar, Consistency & Insights -->
+          <div class="intel-overview-grid">
+            <div class="game-card intel-mastery-card">
+              <div class="card-kicker">Overall Mastery</div>
+              <div class="intel-gauge-wrap">
+                <svg class="intel-gauge-svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="50" class="gauge-track"></circle>
+                  <circle id="intel-gauge-arc" cx="60" cy="60" r="50" class="gauge-arc"></circle>
+                </svg>
+                <div class="intel-gauge-center">
+                  <strong id="intel-overall-score" class="tabular-nums">—</strong>
+                  <span id="intel-overall-label">No Data</span>
+                </div>
+              </div>
+              <div id="intel-pacing-box" class="intel-pacing-box"></div>
+            </div>
+
+            <div class="game-card intel-radar-card">
+              <div class="card-row-between">
+                <div>
+                  <div class="card-kicker">Concept Radar</div>
+                  <h3>Skill Mastery Map</h3>
+                </div>
+                <span id="intel-assessed-ratio" class="muted-text small-text tabular-nums">0 / 10 assessed</span>
+              </div>
+              <div id="intel-radar-container" class="intel-radar-container"></div>
+            </div>
+
+            <div class="game-card intel-insights-card">
+              <div class="card-kicker">Learning Insights</div>
+              <h3>Personalized Analysis</h3>
+              <ul id="intel-insights-list" class="intel-insights-list"></ul>
+              <div class="intel-consistency-section">
+                <div class="card-kicker">Recent Consistency</div>
+                <div id="intel-consistency-bars" class="intel-consistency-bars"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concept Breakdown + Mistake Pattern Detector -->
+          <div class="intel-split-grid">
+            <div class="game-card">
+              <div class="card-row-between">
+                <div>
+                  <div class="card-kicker">Subtopic Breakdown</div>
+                  <h3>Strengths &amp; Weak Areas</h3>
+                </div>
+                <div class="intel-legend-line">
+                  <span>🟢 85–100%</span>
+                  <span>🟡 60–84%</span>
+                  <span>🟠 40–59%</span>
+                  <span>🔴 &lt;40%</span>
+                </div>
+              </div>
+              <div id="intel-concepts-grid" class="intel-concepts-grid"></div>
+            </div>
+
+            <div class="game-card">
+              <div class="card-kicker">Pattern Detector</div>
+              <h3>Detected Misconceptions &amp; Recommended Next</h3>
+              <div id="intel-misconceptions-list" class="intel-misconceptions-list"></div>
+              <div class="intel-diff-profile-wrap">
+                <div class="card-kicker">Accuracy by Difficulty</div>
+                <div id="intel-diff-profile" class="intel-diff-profile"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personalized Learning Path -->
+          <div class="game-card intel-path-card">
+            <div class="card-row-between">
+              <div>
+                <div class="card-kicker">Dynamic Sequence</div>
+                <h3>Your Personalized Learning Path</h3>
+              </div>
+              <button id="intel-start-weakest-btn" type="button" class="btn-3d btn-primary">
+                Practice Recommended →
+              </button>
+            </div>
+            <div id="intel-path-list" class="intel-path-list"></div>
+          </div>
+
+          <!-- Adaptive Teaching Studio & Smart Practice Split -->
+          <div class="intel-workbench-grid">
+            <div id="intel-adaptive-studio" class="game-card intel-studio-card"></div>
+            <div id="intel-smart-practice" class="game-card intel-practice-card"></div>
+          </div>
+
+          <!-- Intelligent Revision Schedule -->
+          <div class="game-card intel-revision-card">
+            <div class="card-row-between">
+              <div>
+                <div class="card-kicker">Spaced Repetition</div>
+                <h3>Intelligent Concept Revision Schedule</h3>
+              </div>
+              <span class="muted-text small-text">Intervals adapt automatically from mastery, difficulty, and mistake frequency.</span>
+            </div>
+            <div class="intel-table-wrap">
+              <table class="intel-revision-table">
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th>Mastery</th>
+                    <th>Status</th>
+                    <th>Revision</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="intel-revision-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1C. AI LEARNING COACH -->
+        <section id="view-coach" class="view-section hidden" aria-label="AI Learning Coach">
+          <div class="section-header-bar">
+            <div>
+              <h1>AI Learning Coach</h1>
+              <p class="muted-text">Ask Pybie anything about your weak areas, mistakes, Python concepts, or study plan.</p>
+            </div>
+            <button id="coach-clear-chat-btn" type="button" class="btn-3d btn-ghost">New Conversation</button>
+          </div>
+
+          <div class="coach-layout">
+            <aside class="game-card coach-context-card" aria-label="Live Learning Telemetry">
+              <div class="card-kicker">Live Student Context</div>
+              <h3>What Pybie Sees</h3>
+              <div id="coach-context-panel" class="coach-context-panel"></div>
+            </aside>
+
+            <div class="game-card coach-chat-card">
+              <div class="coach-quick-prompts" id="coach-quick-prompts" aria-label="Quick Coach Prompts">
+                <button type="button" class="btn-chip" data-coach-prompt="Why am I struggling with this topic?">Why am I struggling with this topic?</button>
+                <button type="button" class="btn-chip" data-coach-prompt="Teach this concept in a simpler way.">Teach this concept simpler</button>
+                <button type="button" class="btn-chip" data-coach-prompt="Give me practice questions based on my mistakes.">Practice from my mistakes</button>
+                <button type="button" class="btn-chip" data-coach-prompt="What should I learn next?">What should I learn next?</button>
+                <button type="button" class="btn-chip" data-coach-prompt="Explain my last wrong answer.">Explain my last wrong answer</button>
+                <button type="button" class="btn-chip" data-coach-prompt="Create a 20-minute revision plan.">Create 20-min revision plan</button>
+                <button type="button" class="btn-chip" data-coach-prompt="Test me on my weakest topics.">Test my weakest topics</button>
+              </div>
+
+              <div id="coach-messages" class="coach-messages" aria-live="polite"></div>
+
+              <form id="coach-form" class="coach-form">
+                <label for="coach-input" class="sr-only">Ask your AI Learning Coach</label>
+                <input
+                  id="coach-input"
+                  type="text"
+                  placeholder="Ask Pybie about your code, weak concepts, or next step..."
+                  maxlength="500"
+                  required
+                />
+                <button id="coach-send-btn" type="submit" class="btn-3d btn-primary">Send →</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LEARNING MAP (Vertically Scrolling Floating Island World) -->
+        <section id="view-map" class="view-section hidden" aria-label="Learning Map">
+          <div class="section-header-bar">
+            <div>
+              <h1>Adventure Learning Path</h1>
+              <p class="muted-text">Climb through floating Python islands from Conditionals to Loop Control.</p>
+            </div>
+            <div class="map-legend">
+              <span class="legend-item"><span class="legend-dot dot-completed"></span> Completed</span>
+              <span class="legend-item"><span class="legend-dot dot-current"></span> Current</span>
+              <span class="legend-item"><span class="legend-dot dot-bonus"></span> Bonus</span>
+              <span class="legend-item"><span class="legend-dot dot-locked"></span> Locked</span>
+            </div>
+          </div>
+
+          <div id="learning-map-world" class="learning-map-world">
+            <!-- Populated dynamically with floating islands, SVG winding paths, trees, waterfalls, and interactive lesson nodes -->
+          </div>
+        </section>
+
+        <!-- 2B. STUDY LIBRARY (Pure Reading & Concepts + Spaced-Repetition Flashcards) -->
+        <section id="view-library" class="view-section hidden" aria-label="Study Library">
+          <div class="section-header-bar">
+            <div>
+              <h1>Python Study Library</h1>
+              <p class="muted-text">Read every topic at your own pace or reinforce concepts with spaced-repetition flashcards.</p>
+            </div>
+            <div class="library-header-right">
+              <div class="segmented-tabs" id="library-mode-tabs" role="tablist" aria-label="Library view mode">
+                <button type="button" class="seg-tab active" role="tab" aria-selected="true" data-lib-mode="topics">
+                  Study Topics
+                </button>
+                <button type="button" class="seg-tab" role="tab" aria-selected="false" data-lib-mode="flashcards">
+                  Flashcards (<span id="library-tab-due-count" class="tabular-nums">26</span>)
+                </button>
+              </div>
+              <div class="library-read-summary">
+                <strong id="library-read-count" class="tabular-nums">0 / 26</strong>
+                <span>Topics Read</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="library-toolbar">
+            <div class="library-search-box">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <label for="library-search-input" class="sr-only">Search library topics</label>
+              <input
+                id="library-search-input"
+                type="search"
+                placeholder="Search topics, keywords (elif, range, break...)"
+              />
+            </div>
+
+            <div class="segmented-tabs library-filter-tabs" id="library-module-filters" role="tablist" aria-label="Filter library by module">
+              <button type="button" class="seg-tab active" data-lib-filter="all">All Topics</button>
+              <button type="button" class="seg-tab" data-lib-filter="mod08">08. Conditionals</button>
+              <button type="button" class="seg-tab" data-lib-filter="mod09">09. Loops</button>
+              <button type="button" class="seg-tab" data-lib-filter="mod10">10. Loop Control</button>
+              <button type="button" class="seg-tab" data-lib-filter="read">Read</button>
+            </div>
+          </div>
+
+          <div id="library-topics-section" class="library-layout">
+            <aside class="game-card library-sidebar-list" aria-label="Library Topics">
+              <div id="library-topic-list" class="library-topic-list"></div>
+            </aside>
+
+            <article class="game-card library-reader-panel" id="library-reader-panel" aria-label="Topic Reader">
+              <div id="library-reader-content"></div>
+            </article>
+          </div>
+
+          <section id="library-flashcards-section" class="library-flashcards-section hidden" aria-label="Spaced Repetition Flashcards">
+            <div class="flashcards-deck-bar">
+              <div id="flashcards-deck-summary" class="flashcards-deck-summary tabular-nums">
+                26 cards in deck · 26 due · 0 mastered
+              </div>
+              <div class="flashcards-deck-controls">
+                <button id="flashcards-scope-btn" type="button" class="btn-chip">
+                  Showing: Due Only
+                </button>
+                <button id="flashcards-shuffle-btn" type="button" class="btn-chip">
+                  Shuffle Deck
+                </button>
+                <button id="flashcards-reset-btn" type="button" class="btn-chip">
+                  Reset Schedule
+                </button>
+              </div>
+            </div>
+
+            <div id="flashcards-stage-container" class="flashcards-stage-container"></div>
+          </section>
+        </section>
+
+        <!-- 3. LESSON SCREEN -->
+        <section id="view-lesson" class="view-section hidden" aria-label="Interactive Lesson">
+          <div class="lesson-shell">
+            <div class="lesson-top-bar">
+              <button id="lesson-back-btn" type="button" class="btn-3d btn-ghost" aria-label="Back to Learning Path">
+                ← Back
+              </button>
+              <div class="lesson-top-meta">
+                <span id="lesson-module-badge" class="lesson-module-label">Module 08 · Conditional Statements</span>
+                <div class="lesson-progress-segments" id="lesson-progress-segments"></div>
+              </div>
+              <div class="lesson-top-stats">
+                <span class="stat-pill-mini tabular-nums">❤️ <strong id="lesson-hearts-count">5</strong></span>
+                <span class="stat-pill-mini tabular-nums">💎 <strong id="lesson-xp-count">320</strong></span>
+              </div>
+            </div>
+
+            <div class="lesson-main-grid">
+              <div class="game-card lesson-concept-card">
+                <div class="lesson-mascot-header">
+                  <div id="lesson-mascot-slot" class="mascot-container mascot-sm mascot-thinking"></div>
+                  <div class="lesson-speech" id="lesson-mascot-bubble">Let's learn!</div>
+                </div>
+                <h2 id="lesson-title">Let's understand the if statement!</h2>
+                <p id="lesson-explanation" class="lesson-explanation"></p>
+                <div class="code-card">
+                  <div class="code-card-head">
+                    <span>Python Example</span>
+                    <button id="lesson-try-sim-btn" type="button" class="text-link hidden">Open Simulator →</button>
+                  </div>
+                  <pre class="code-block"><code id="lesson-code"></code></pre>
+                </div>
+              </div>
+
+              <div class="game-card lesson-quiz-card" id="lesson-quiz-card">
+                <div class="card-kicker" id="lesson-question-counter">Question 1 of 3</div>
+                <h3 id="lesson-question-prompt">What will happen if age = 20?</h3>
+                <div id="lesson-options" class="quiz-options" role="radiogroup" aria-label="Answer options"></div>
+
+                <div id="lesson-hint-box" class="feedback-banner banner-hint hidden" role="status">
+                  <strong>💡 Hint:</strong> <span id="lesson-hint-text"></span>
+                </div>
+                <div id="lesson-feedback-box" class="feedback-banner hidden" role="status">
+                  <strong id="lesson-feedback-title"></strong>
+                  <p id="lesson-feedback-text"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lesson-bottom-bar">
+              <button id="lesson-hint-btn" type="button" class="btn-3d btn-secondary">
+                💡 Hint
+              </button>
+              <div class="lesson-bottom-right">
+                <button id="lesson-check-btn" type="button" class="btn-3d btn-primary" disabled>
+                  Check Answer
+                </button>
+                <button id="lesson-continue-btn" type="button" class="btn-3d btn-success hidden">
+                  Continue →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. INTERACTIVE SIMULATORS -->
+        <section id="view-simulators" class="view-section hidden" aria-label="Interactive Simulators">
+          <div class="section-header-bar">
+            <div>
+              <h1>Interactive Python Simulators</h1>
+              <p class="muted-text">Experiment with 5 live visual labs: conditions, elif ladders, loops, nested grids, and loop control.</p>
+            </div>
+            <div class="segmented-tabs sim-tabs-wrap" role="tablist" aria-label="Simulator selector">
+              <button type="button" class="seg-tab active" role="tab" aria-selected="true" data-sim-tab="flowchart">
+                1. Decision Flowchart
+              </button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-sim-tab="forloop">
+                2. For-Loop Visualizer
+              </button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-sim-tab="traffic">
+                3. Traffic Light
+              </button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-sim-tab="elifchain">
+                4. Elif Grade Router
+              </button>
+              <button type="button" class="seg-tab" role="tab" aria-selected="false" data-sim-tab="nestedgrid">
+                5. Nested Loop Matrix
+              </button>
+            </div>
+          </div>
+
+          <!-- SIMULATOR 1: DECISION FLOWCHART -->
+          <div id="sim-panel-flowchart" class="sim-panel">
+            <div class="sim-split">
+              <div class="game-card sim-stage">
+                <div class="sim-stage-head">
+                  <h3>Decision Flowchart Simulator</h3>
+                  <span id="sim1-bool-badge" class="sim-status-chip chip-true">Condition: True</span>
+                </div>
+
+                <div class="flowchart-canvas" id="flowchart-canvas">
+                  <div class="fc-node fc-start" id="fc-node-start">START</div>
+                  <div class="fc-arrow-down" id="fc-arrow-1">↓</div>
+                  <div class="fc-diamond-wrap">
+                    <div class="fc-diamond" id="fc-node-decision">
+                      <span id="fc-decision-label">age &gt;= 18?</span>
+                    </div>
+                  </div>
+                  <div class="fc-branches">
+                    <div class="fc-branch fc-branch-yes" id="fc-branch-yes">
+                      <span class="fc-branch-tag tag-yes">YES (True)</span>
+                      <div class="fc-node fc-outcome fc-outcome-yes" id="fc-node-yes">print("Eligible")</div>
+                    </div>
+                    <div class="fc-branch fc-branch-no" id="fc-branch-no">
+                      <span class="fc-branch-tag tag-no">NO (False)</span>
+                      <div class="fc-node fc-outcome fc-outcome-no" id="fc-node-no">print("Not Eligible")</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-card sim-controls-deck">
+                <h3>Controls &amp; Trace</h3>
+                <div class="control-group">
+                  <label for="sim1-age-input">Set <code>age</code> value: <strong id="sim1-age-display" class="tabular-nums">20</strong></label>
+                  <div class="slider-row">
+                    <input id="sim1-age-slider" type="range" min="5" max="40" value="20" />
+                    <input id="sim1-age-input" type="number" min="0" max="120" value="20" class="num-input" aria-label="Age number input" />
+                  </div>
+                  <div class="preset-row">
+                    <button type="button" class="btn-chip" data-age-preset="12">age = 12</button>
+                    <button type="button" class="btn-chip" data-age-preset="18">age = 18</button>
+                    <button type="button" class="btn-chip" data-age-preset="25">age = 25</button>
+                  </div>
+                </div>
+
+                <div class="sim-btn-row">
+                  <button id="sim1-run-btn" type="button" class="btn-3d btn-primary">▶ Run Simulation</button>
+                  <button id="sim1-step-btn" type="button" class="btn-3d btn-secondary">Step</button>
+                  <button id="sim1-reset-btn" type="button" class="btn-3d btn-ghost">Reset</button>
+                </div>
+
+                <div class="code-card">
+                  <div class="code-card-head"><span>Live Python Code</span></div>
+                  <div id="sim1-code-lines" class="code-lines"></div>
+                </div>
+
+                <div class="terminal-box">
+                  <div class="terminal-head">Output</div>
+                  <div id="sim1-output" class="terminal-output">—</div>
+                </div>
+
+                <div id="sim1-explain" class="sim-explain-box">
+                  Adjust <code>age</code> and click Run Simulation or Step to watch the flowchart execute.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIMULATOR 2: FOR-LOOP VISUALIZER -->
+          <div id="sim-panel-forloop" class="sim-panel hidden">
+            <div class="sim-split">
+              <div class="game-card sim-stage">
+                <div class="sim-stage-head">
+                  <h3>For-Loop Visualizer</h3>
+                  <span id="sim2-iter-badge" class="sim-status-chip chip-info tabular-nums">Iteration: 0</span>
+                </div>
+
+                <div class="loop-var-banner">
+                  <div class="var-card">
+                    <span>Loop Variable <code>i</code></span>
+                    <strong id="sim2-var-i" class="tabular-nums">—</strong>
+                  </div>
+                  <div class="var-card">
+                    <span>Progress</span>
+                    <strong id="sim2-progress-label" class="tabular-nums">0 / 5</strong>
+                  </div>
+                </div>
+
+                <div id="sim2-track" class="loop-sequence-track" aria-label="Loop iteration sequence"></div>
+
+                <div class="progress-track">
+                  <div id="sim2-progress-bar" class="progress-fill progress-purple" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="game-card sim-controls-deck">
+                <h3>Range Parameters</h3>
+                <div class="range-inputs-grid">
+                  <label class="field-box">
+                    <span>Start</span>
+                    <input id="sim2-start" type="number" value="1" min="-20" max="30" />
+                  </label>
+                  <label class="field-box">
+                    <span>End (stop)</span>
+                    <input id="sim2-end" type="number" value="6" min="-20" max="40" />
+                  </label>
+                  <label class="field-box">
+                    <span>Step</span>
+                    <input id="sim2-step" type="number" value="1" min="-10" max="10" />
+                  </label>
+                </div>
+
+                <div class="control-group">
+                  <label for="sim2-speed">Playback Speed</label>
+                  <select id="sim2-speed" class="select-input">
+                    <option value="1200">0.5x (Slow)</option>
+                    <option value="750" selected>1x (Normal)</option>
+                    <option value="350">2x (Fast)</option>
+                  </select>
+                </div>
+
+                <div class="sim-btn-row">
+                  <button id="sim2-play-btn" type="button" class="btn-3d btn-primary">▶ Play</button>
+                  <button id="sim2-pause-btn" type="button" class="btn-3d btn-secondary">⏸ Pause</button>
+                  <button id="sim2-prev-btn" type="button" class="btn-3d btn-ghost">◀ Prev</button>
+                  <button id="sim2-next-btn" type="button" class="btn-3d btn-ghost">Next ▶</button>
+                  <button id="sim2-reset-btn" type="button" class="btn-3d btn-ghost">Reset</button>
+                </div>
+
+                <div class="code-card">
+                  <div class="code-card-head"><span>Live Python Code</span></div>
+                  <div id="sim2-code-lines" class="code-lines"></div>
+                </div>
+
+                <div class="terminal-box">
+                  <div class="terminal-head">Execution Output</div>
+                  <div id="sim2-output" class="terminal-output">—</div>
+                </div>
+
+                <div id="sim2-explain" class="sim-explain-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIMULATOR 3: TRAFFIC LIGHT LOOP SIMULATOR -->
+          <div id="sim-panel-traffic" class="sim-panel hidden">
+            <div class="sim-split">
+              <div class="game-card sim-stage traffic-stage">
+                <div class="sim-stage-head">
+                  <h3>Traffic Light Loop Simulator</h3>
+                  <span id="sim3-iter-badge" class="sim-status-chip chip-info tabular-nums">Iteration: 0</span>
+                </div>
+
+                <div class="traffic-visual-area">
+                  <img
+                    src="src/assets/images/traffic_light_scene_1795673319815.jpg"
+                    alt="Sunny park road backdrop"
+                    class="traffic-scene-bg"
+                    referrerPolicy="no-referrer"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="traffic-scene-scrim" aria-hidden="true"></div>
+
+                  <div class="traffic-scene-foreground">
+                    <div class="traffic-pole-assembly">
+                      <div class="traffic-housing" role="img" aria-label="Animated traffic light">
+                        <div class="traffic-lens lens-red" id="tl-red">
+                          <span class="lens-label">Red</span>
+                        </div>
+                        <div class="traffic-lens lens-yellow" id="tl-yellow">
+                          <span class="lens-label">Yellow</span>
+                        </div>
+                        <div class="traffic-lens lens-green" id="tl-green">
+                          <span class="lens-label">Green</span>
+                        </div>
+                      </div>
+                      <div class="traffic-pole" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="traffic-readout">
+                      <div>
+                        <span class="muted-text small-text">Current Light</span>
+                        <strong id="sim3-current-light">Waiting</strong>
+                      </div>
+                      <div>
+                        <span class="muted-text small-text">Control Action</span>
+                        <strong id="sim3-current-action">Ready</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-card sim-controls-deck">
+                <h3>Loop Control Statement</h3>
+                <div class="segmented-tabs" role="radiogroup" aria-label="Loop control statement">
+                  <button type="button" class="seg-tab active" data-tl-ctrl="break">break</button>
+                  <button type="button" class="seg-tab" data-tl-ctrl="continue">continue</button>
+                  <button type="button" class="seg-tab" data-tl-ctrl="pass">pass</button>
+                  <button type="button" class="seg-tab" data-tl-ctrl="none">normal</button>
+                </div>
+
+                <div class="range-inputs-grid two-col">
+                  <label class="field-box">
+                    <span>Trigger on light</span>
+                    <select id="sim3-target" class="select-input">
+                      <option value="Red">Red</option>
+                      <option value="Yellow" selected>Yellow</option>
+                      <option value="Green">Green</option>
+                    </select>
+                  </label>
+                  <label class="field-box">
+                    <span>Speed</span>
+                    <select id="sim3-speed" class="select-input">
+                      <option value="1300">0.5x</option>
+                      <option value="850" selected>1x</option>
+                      <option value="400">2x</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="sim-btn-row">
+                  <button id="sim3-start-btn" type="button" class="btn-3d btn-primary">▶ Start</button>
+                  <button id="sim3-pause-btn" type="button" class="btn-3d btn-secondary">⏸ Pause</button>
+                  <button id="sim3-next-btn" type="button" class="btn-3d btn-ghost">Next ▶</button>
+                  <button id="sim3-reset-btn" type="button" class="btn-3d btn-ghost">Reset</button>
+                </div>
+
+                <div class="code-card">
+                  <div class="code-card-head"><span>Live Python Code</span></div>
+                  <div id="sim3-code-lines" class="code-lines"></div>
+                </div>
+
+                <div class="terminal-box">
+                  <div class="terminal-head">Execution Output</div>
+                  <div id="sim3-output" class="terminal-output">—</div>
+                </div>
+
+                <div id="sim3-explain" class="sim-explain-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIMULATOR 4: ELIF CHAIN GRADE ROUTER -->
+          <div id="sim-panel-elifchain" class="sim-panel hidden">
+            <div class="sim-split">
+              <div class="game-card sim-stage">
+                <div class="sim-stage-head">
+                  <h3>If-Elif-Else Grade Router</h3>
+                  <span id="sim4-grade-badge" class="sim-status-chip chip-info tabular-nums">Score: 82</span>
+                </div>
+
+                <div class="elif-ladder" id="sim4-ladder" aria-label="Elif condition ladder">
+                  <div class="elif-rung" id="elif-rung-if_a" data-rung="if_a">
+                    <div class="elif-rung-cond"><code>if score &gt;= 90:</code></div>
+                    <div class="elif-rung-arrow" aria-hidden="true">→</div>
+                    <div class="elif-rung-result">Grade A 🌟</div>
+                  </div>
+                  <div class="elif-rung" id="elif-rung-elif_b" data-rung="elif_b">
+                    <div class="elif-rung-cond"><code>elif score &gt;= 75:</code></div>
+                    <div class="elif-rung-arrow" aria-hidden="true">→</div>
+                    <div class="elif-rung-result">Grade B 👍</div>
+                  </div>
+                  <div class="elif-rung" id="elif-rung-elif_c" data-rung="elif_c">
+                    <div class="elif-rung-cond"><code>elif score &gt;= 50:</code></div>
+                    <div class="elif-rung-arrow" aria-hidden="true">→</div>
+                    <div class="elif-rung-result">Grade C 💪</div>
+                  </div>
+                  <div class="elif-rung" id="elif-rung-else_p" data-rung="else_p">
+                    <div class="elif-rung-cond"><code>else:</code></div>
+                    <div class="elif-rung-arrow" aria-hidden="true">→</div>
+                    <div class="elif-rung-result">Keep Practicing 🐍</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-card sim-controls-deck">
+                <h3>Score &amp; Branch Trace</h3>
+                <div class="control-group">
+                  <label for="sim4-score-input">Set <code>score</code> value: <strong id="sim4-score-display" class="tabular-nums">82</strong></label>
+                  <div class="slider-row">
+                    <input id="sim4-score-slider" type="range" min="0" max="100" value="82" />
+                    <input id="sim4-score-input" type="number" min="0" max="100" value="82" class="num-input" aria-label="Score number input" />
+                  </div>
+                  <div class="preset-row">
+                    <button type="button" class="btn-chip" data-score-preset="95">score = 95</button>
+                    <button type="button" class="btn-chip" data-score-preset="82">score = 82</button>
+                    <button type="button" class="btn-chip" data-score-preset="60">score = 60</button>
+                    <button type="button" class="btn-chip" data-score-preset="35">score = 35</button>
+                  </div>
+                </div>
+
+                <div class="sim-btn-row">
+                  <button id="sim4-run-btn" type="button" class="btn-3d btn-primary">▶ Trace Chain</button>
+                  <button id="sim4-step-btn" type="button" class="btn-3d btn-secondary">Step</button>
+                  <button id="sim4-reset-btn" type="button" class="btn-3d btn-ghost">Reset</button>
+                </div>
+
+                <div class="code-card">
+                  <div class="code-card-head"><span>Live Python Code</span></div>
+                  <div id="sim4-code-lines" class="code-lines"></div>
+                </div>
+
+                <div class="terminal-box">
+                  <div class="terminal-head">Output</div>
+                  <div id="sim4-output" class="terminal-output">—</div>
+                </div>
+
+                <div id="sim4-explain" class="sim-explain-box">
+                  Adjust <code>score</code> and click Trace Chain or Step to watch Python evaluate each condition top-to-bottom.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIMULATOR 5: NESTED LOOP MATRIX LAB -->
+          <div id="sim-panel-nestedgrid" class="sim-panel hidden">
+            <div class="sim-split">
+              <div class="game-card sim-stage">
+                <div class="sim-stage-head">
+                  <h3>Nested Loop Matrix Lab</h3>
+                  <span id="sim5-iter-badge" class="sim-status-chip chip-info tabular-nums">Cell: 0 / 12</span>
+                </div>
+
+                <div class="loop-var-banner">
+                  <div class="var-card">
+                    <span>Outer <code>row</code></span>
+                    <strong id="sim5-var-row" class="tabular-nums">—</strong>
+                  </div>
+                  <div class="var-card">
+                    <span>Inner <code>col</code></span>
+                    <strong id="sim5-var-col" class="tabular-nums">—</strong>
+                  </div>
+                </div>
+
+                <div id="sim5-matrix" class="matrix-grid" aria-label="Nested loop coordinate matrix"></div>
+
+                <div class="progress-track">
+                  <div id="sim5-progress-bar" class="progress-fill progress-green" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="game-card sim-controls-deck">
+                <h3>Grid Dimensions</h3>
+                <div class="range-inputs-grid">
+                  <label class="field-box">
+                    <span>Rows (1–4)</span>
+                    <input id="sim5-rows" type="number" value="3" min="1" max="4" />
+                  </label>
+                  <label class="field-box">
+                    <span>Cols (1–5)</span>
+                    <input id="sim5-cols" type="number" value="4" min="1" max="5" />
+                  </label>
+                  <label class="field-box">
+                    <span>Speed</span>
+                    <select id="sim5-speed" class="select-input">
+                      <option value="950">0.5x</option>
+                      <option value="520" selected>1x</option>
+                      <option value="240">2x</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="sim-btn-row">
+                  <button id="sim5-play-btn" type="button" class="btn-3d btn-primary">▶ Play</button>
+                  <button id="sim5-pause-btn" type="button" class="btn-3d btn-secondary">⏸ Pause</button>
+                  <button id="sim5-prev-btn" type="button" class="btn-3d btn-ghost">◀ Prev</button>
+                  <button id="sim5-next-btn" type="button" class="btn-3d btn-ghost">Next ▶</button>
+                  <button id="sim5-reset-btn" type="button" class="btn-3d btn-ghost">Reset</button>
+                </div>
+
+                <div class="code-card">
+                  <div class="code-card-head"><span>Live Python Code</span></div>
+                  <div id="sim5-code-lines" class="code-lines"></div>
+                </div>
+
+                <div class="terminal-box">
+                  <div class="terminal-head">Printed Coordinates</div>
+                  <div id="sim5-output" class="terminal-output">—</div>
+                </div>
+
+                <div id="sim5-explain" class="sim-explain-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PRACTICE CHALLENGES -->
+        <section id="view-practice" class="view-section hidden" aria-label="Practice Challenges">
+          <div class="section-header-bar">
+            <div>
+              <h1>Practice Challenges</h1>
+              <p class="muted-text">Test your Python intuition, earn bonus XP, and restore lost hearts.</p>
+            </div>
+            <div class="filter-bar">
+              <div class="segmented-tabs" id="practice-diff-filters" role="group" aria-label="Filter by difficulty">
+                <button type="button" class="seg-tab active" data-diff="All">All</button>
+                <button type="button" class="seg-tab" data-diff="Easy">🟢 Easy</button>
+                <button type="button" class="seg-tab" data-diff="Medium">🟡 Medium</button>
+                <button type="button" class="seg-tab" data-diff="Hard">🔴 Hard</button>
+              </div>
+            </div>
+          </div>
+          <div class="game-card practice-mascot-banner" id="practice-mascot-banner">
+            <div id="practice-mascot-slot" class="mascot-container mascot-sm mascot-thinking"></div>
+            <div class="practice-mascot-copy">
+              <div class="card-kicker">Python Practice Companion</div>
+              <div class="lesson-speech" id="practice-mascot-bubble">Hmm... let's trace each Python line and predict the output!</div>
+            </div>
+          </div>
+          <div id="practice-grid" class="practice-grid"></div>
+        </section>
+
+        <!-- 6. PYTHON PLAYGROUND -->
+        <section id="view-playground" class="view-section hidden" aria-label="Python Playground">
+          <div class="section-header-bar">
+            <div>
+              <h1>Python Playground</h1>
+              <p class="muted-text">Write and run real Python snippets with conditions, loops, break, continue &amp; pass.</p>
+            </div>
+            <div id="playground-presets" class="preset-row"></div>
+          </div>
+
+          <div class="playground-grid">
+            <div class="game-card playground-editor-card">
+              <div class="code-card-head">
+                <span>main.py</span>
+                <div class="sim-btn-row">
+                  <button id="pg-clear-btn" type="button" class="btn-3d btn-ghost">Clear</button>
+                  <button id="pg-run-btn" type="button" class="btn-3d btn-success">▶ Run Code</button>
+                </div>
+              </div>
+              <label for="pg-editor" class="sr-only">Python code editor</label>
+              <textarea id="pg-editor" class="pg-textarea" spellcheck="false" rows="12"></textarea>
+            </div>
+
+            <div class="game-card playground-output-card">
+              <div class="code-card-head">
+                <span>Console Output</span>
+                <span id="pg-status" class="muted-text small-text">Ready</span>
+              </div>
+              <pre id="pg-output" class="pg-console">Click "Run Code" to see Python output here.</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ACHIEVEMENTS -->
+        <section id="view-achievements" class="view-section hidden" aria-label="Achievements">
+          <div class="section-header-bar">
+            <div>
+              <h1>Achievements</h1>
+              <p class="muted-text">Unlock badges by completing lessons, keeping streaks, and solving challenges.</p>
+            </div>
+            <div class="ach-summary-stat">
+              <strong id="ach-unlocked-count" class="tabular-nums">0 / 8</strong>
+              <span>Unlocked</span>
+            </div>
+          </div>
+          <div id="achievements-grid" class="achievements-grid"></div>
+        </section>
+
+        <!-- 8. LEADERBOARD -->
+        <section id="view-leaderboard" class="view-section hidden" aria-label="Leaderboard">
+          <div class="section-header-bar">
+            <div>
+              <h1>Python League Leaderboard</h1>
+              <p class="muted-text">Earn XP from lessons and challenges to climb the weekly rankings.</p>
+            </div>
+          </div>
+          <div class="game-card leaderboard-card">
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+          </div>
+        </section>
+
+        <!-- 9. PROFILE -->
+        <section id="view-profile" class="view-section hidden" aria-label="Profile">
+          <div class="profile-grid">
+            <div class="game-card profile-hero-card">
+              <div class="profile-avatar-large" id="profile-avatar-large">🐍</div>
+              <div class="profile-identity">
+                <h2 id="profile-display-name">Learner</h2>
+                <p id="profile-level-title" class="level-title">Level 2 · Python Explorer</p>
+                <div class="progress-track">
+                  <div id="profile-level-bar" class="progress-fill progress-purple" style="width: 50%"></div>
+                </div>
+                <span id="profile-level-next" class="muted-text small-text tabular-nums">30 XP to Level 3</span>
+              </div>
+              <form id="profile-edit-form" class="profile-edit-form">
+                <label class="field-box">
+                  <span>Display Name</span>
+                  <input id="profile-name-input" type="text" maxlength="24" required />
+                </label>
+                <div class="field-box">
+                  <span>Experience Level</span>
+                  <select id="profile-exp-select" class="select-input" aria-label="Experience level">
+                    <option value="beginner">New to Python</option>
+                    <option value="basics">Know Basics</option>
+                    <option value="refresher">Refresher</option>
+                  </select>
+                </div>
+                <div class="field-box">
+                  <span>Profile Avatar</span>
+                  <div class="avatar-picker" role="radiogroup" aria-label="Choose avatar">
+                    <button type="button" class="avatar-opt active" data-avatar="hoodie" title="Pybie">🐍</button>
+                    <button type="button" class="avatar-opt" data-avatar="wizard" title="Code Wizard">🧙</button>
+                    <button type="button" class="avatar-opt" data-avatar="cyber" title="Cyber Bot">🤖</button>
+                    <button type="button" class="avatar-opt" data-avatar="star" title="Star Coder">⭐</button>
+                    <button type="button" class="avatar-opt" data-avatar="fox" title="Swift Fox">🦊</button>
+                    <button type="button" class="avatar-opt" data-avatar="rocket" title="Explorer">🚀</button>
+                  </div>
+                </div>
+                <div class="profile-form-actions">
+                  <button type="submit" class="btn-3d btn-primary">Save Profile</button>
+                  <button id="profile-reopen-onboarding-btn" type="button" class="btn-3d btn-secondary">Switch Profile Setup</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="game-card profile-stats-card">
+              <h3>Learning Statistics</h3>
+              <div class="stats-summary-grid">
+                <div class="stat-box">
+                  <span>Total XP</span>
+                  <strong id="prof-stat-xp" class="tabular-nums">0</strong>
+                </div>
+                <div class="stat-box">
+                  <span>Lessons Completed</span>
+                  <strong id="prof-stat-lessons" class="tabular-nums">0 / 26</strong>
+                </div>
+                <div class="stat-box">
+                  <span>Current Streak</span>
+                  <strong id="prof-stat-streak" class="tabular-nums">0 days</strong>
+                </div>
+                <div class="stat-box">
+                  <span>Challenges Solved</span>
+                  <strong id="prof-stat-challenges" class="tabular-nums">0 / 12</strong>
+                </div>
+              </div>
+              <div id="profile-badges-preview" class="mini-badges-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. SETTINGS -->
+        <section id="view-settings" class="view-section hidden" aria-label="Settings">
+          <div class="section-header-bar">
+            <div>
+              <h1>Settings</h1>
+              <p class="muted-text">Customize audio feedback, appearance, daily goal, and saved progress.</p>
+            </div>
+          </div>
+          <div class="settings-stack">
+            <div class="game-card setting-row">
+              <div class="setting-label-group">
+                <span id="setting-sound-icon" class="setting-icon-badge is-sound-on" aria-hidden="true"></span>
+                <div>
+                  <h3>Sound Effects</h3>
+                  <p class="muted-text">Play subtle celebratory chimes on answers, XP gains, and level ups.</p>
+                </div>
+              </div>
+              <div class="setting-toggle-control">
+                <span id="setting-sound-status" class="setting-state-label is-sound-on">Unmuted</span>
+                <button id="setting-sound-toggle" type="button" class="toggle-switch is-sound-on" role="switch" aria-checked="true" aria-label="Sound Effects">
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="game-card setting-row">
+              <div>
+                <h3>Dark Mode</h3>
+                <p class="muted-text">Switch between bright sky adventure mode and deep night mode.</p>
+              </div>
+              <button id="setting-dark-toggle" type="button" class="toggle-switch" role="switch" aria-checked="false">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+
+            <div class="game-card setting-row">
+              <div>
+                <h3>Reduced Motion</h3>
+                <p class="muted-text">Minimize floating animations and confetti bursts.</p>
+              </div>
+              <button id="setting-motion-toggle" type="button" class="toggle-switch" role="switch" aria-checked="false">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+
+            <div class="game-card setting-row">
+              <div>
+                <h3>Daily Lesson Goal</h3>
+                <p class="muted-text">Choose how many lessons you aim to complete every day.</p>
+              </div>
+              <select id="setting-daily-goal" class="select-input" aria-label="Daily Lesson Goal">
+                <option value="1">1 lesson / day</option>
+                <option value="3" selected>3 lessons / day</option>
+                <option value="5">5 lessons / day</option>
+              </select>
+            </div>
+
+            <div class="game-card setting-row danger-row">
+              <div>
+                <h3>Reset Learning Progress</h3>
+                <p class="muted-text">Start a fresh adventure from Module 08 Lesson 1 with 0 XP.</p>
+              </div>
+              <button id="setting-reset-btn" type="button" class="btn-3d btn-danger">Reset Progress</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mnav-item active" data-nav="dashboard">
+        <span aria-hidden="true">🏠</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mnav-item" data-nav="map">
+        <span aria-hidden="true">🗺️</span>
+        <span>Learn</span>
+      </button>
+      <button type="button" class="mnav-item" data-nav="library">
+        <span aria-hidden="true">📚</span>
+        <span>Library</span>
+      </button>
+      <button type="button" class="mnav-item" data-nav="simulators">
+        <span aria-hidden="true">🧪</span>
+        <span>Labs</span>
+      </button>
+      <button type="button" class="mnav-item" data-nav="intelligence">
+        <span aria-hidden="true">🧠</span>
+        <span>Insights</span>
+      </button>
+      <button type="button" class="mnav-item" data-nav="coach">
+        <span aria-hidden="true">💬</span>
+        <span>Coach</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================
+       MODALS (Celebration / Out of Hearts / Reset Confirmation)
+       =================================================================== -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div id="modal-mascot-slot" class="mascot-container mascot-sm mascot-celebrate"></div>
+      <h2 id="modal-title">Lesson Complete!</h2>
+      <p id="modal-body" class="muted-text"></p>
+      <div id="modal-rewards" class="modal-rewards"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner for Achievements / Info -->
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="logic.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix PythonLab",
+  "description": "PythonLab — Learn. Practice. Master. A gamified interactive Python learning adventure with a floating island map, animated mascot, lessons, challenges, and live simulators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
