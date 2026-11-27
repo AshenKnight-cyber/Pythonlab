@@ -493,13 +493,7 @@
             <div class="dashboard-side-cards">
               <div class="game-card continue-card">
                 <div class="continue-card-head">
-                  <img
-                    src="src/assets/images/mascot_teacher_1795673318689.jpg"
-                    alt="Pybie tutor wearing graduation cap"
-                    class="mascot-thumb-img"
-                    referrerPolicy="no-referrer"
-                    onerror="this.style.display='none'"
-                  />
+                  <div id="dash-mascot-slot" class="mascot-container mascot-xs mascot-idle"></div>
                   <div>
                     <div class="card-kicker">Continue Learning</div>
                     <h3 id="dash-current-module">Module 08: Conditional Statements</h3>
@@ -546,55 +540,148 @@
 
           <!-- Bottom Row: Daily Challenge + Quick Access -->
           <div class="dashboard-bottom-row">
-            <div class="game-card daily-challenge-card">
-              <div class="card-row-between">
-                <div>
-                  <div class="card-kicker">Daily Challenge · <span id="daily-challenge-diff">Medium</span></div>
-                  <h3 id="daily-challenge-title">Predict the Python Output</h3>
+            <div id="daily-challenge-card" class="game-card daily-challenge-card">
+              <div class="card-row-between daily-challenge-top">
+                <div class="daily-challenge-heading">
+                  <div class="card-kicker">
+                    Daily Challenge · <span id="daily-challenge-diff">Medium</span> · <span id="daily-challenge-topic">Conditionals</span> · <span id="daily-challenge-index" class="tabular-nums">1 / 4</span>
+                  </div>
+                  <h3 id="daily-challenge-title" class="daily-challenge-question">
+                    <span id="daily-challenge-prompt">What will this code print?</span>
+                  </h3>
                 </div>
-                <span class="xp-reward-tag tabular-nums">+25 XP</span>
+                <div class="daily-challenge-meta-right">
+                  <div id="daily-challenge-slots" class="daily-slot-tabs" role="tablist" aria-label="Daily challenges"></div>
+                  <span id="daily-challenge-xp" class="xp-reward-tag tabular-nums">+25 XP</span>
+                </div>
               </div>
-              <pre class="code-block compact-code"><code id="daily-challenge-code"></code></pre>
-              <div class="daily-challenge-footer">
-                <span id="daily-challenge-prompt" class="muted-text"></span>
-                <button id="dash-daily-challenge-btn" type="button" class="btn-3d btn-blue">
-                  Solve Challenge →
+
+              <div class="daily-terminal-box">
+                <pre class="code-block compact-code daily-terminal-pre"><code id="daily-challenge-code"></code><span id="daily-challenge-cursor" class="daily-type-cursor" aria-hidden="true">▍</span></pre>
+              </div>
+
+              <form id="daily-challenge-form" class="daily-challenge-form" autocomplete="off">
+                <label for="daily-challenge-input" class="sr-only">Type what this code will print</label>
+                <input
+                  id="daily-challenge-input"
+                  type="text"
+                  class="daily-challenge-input"
+                  placeholder="Type printed output (e.g. High or 0, 1, 2)"
+                  spellcheck="false"
+                />
+                <button id="daily-challenge-check-btn" type="submit" class="btn-3d btn-blue">
+                  Check
                 </button>
+              </form>
+
+              <div id="daily-challenge-feedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+
+              <div class="daily-challenge-footer">
+                <span id="daily-challenge-status-text" class="small-text muted-text">Rotates every 7s · pauses while typing</span>
+                <div class="daily-challenge-actions">
+                  <button id="daily-challenge-next-btn" type="button" class="text-link">Next Question →</button>
+                  <button id="dash-daily-challenge-btn" type="button" class="text-link">All Practice →</button>
+                </div>
               </div>
             </div>
 
             <div class="game-card quick-access-card">
               <h3>Quick Access</h3>
               <div class="quick-access-grid">
-                <button type="button" class="qa-tile qa-purple" data-goto="intelligence">
-                  <span class="qa-icon" aria-hidden="true">🧠</span>
-                  <strong>Intelligence</strong>
-                  <span>Weakness &amp; Path</span>
+                <button type="button" class="qa-tile qa-purple" data-goto="intelligence" aria-label="Intelligence: Weakness and Path">
+                  <span class="qa-icon" aria-hidden="true">
+                    <svg viewBox="0 0 44 44" fill="none">
+                      <rect x="4" y="4" width="36" height="36" rx="12" fill="currentColor" fill-opacity="0.12"/>
+                      <path d="M22 10C16.2 10 12 14 12 19.2C12 22.4 13.7 25.1 16.3 26.6V30.5C16.3 31.9 17.4 33 18.8 33H25.2C26.6 33 27.7 31.9 27.7 30.5V26.6C30.3 25.1 32 22.4 32 19.2C32 14 27.8 10 22 10Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                      <circle cx="22" cy="18.5" r="2.6" fill="currentColor"/>
+                      <circle cx="16.5" cy="21" r="1.75" fill="currentColor"/>
+                      <circle cx="27.5" cy="21" r="1.75" fill="currentColor"/>
+                      <path d="M18.2 20.3L20 19.3M25.8 20.3L24 19.3M22 21.1V26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                      <path d="M18.5 29.5H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <span class="qa-copy">
+                    <strong>Intelligence</strong>
+                    <span class="qa-desc">Weakness &amp; Path</span>
+                  </span>
                 </button>
-                <button type="button" class="qa-tile qa-blue" data-goto="coach">
-                  <span class="qa-icon" aria-hidden="true">💬</span>
-                  <strong>AI Coach</strong>
-                  <span>Personal Tutor</span>
+                <button type="button" class="qa-tile qa-blue" data-goto="coach" aria-label="AI Coach: Personal Tutor">
+                  <span class="qa-icon" aria-hidden="true">
+                    <svg viewBox="0 0 44 44" fill="none">
+                      <rect x="4" y="4" width="36" height="36" rx="12" fill="currentColor" fill-opacity="0.12"/>
+                      <path d="M10 15.5C10 12.7 12.2 10.5 15 10.5H27C29.8 10.5 32 12.7 32 15.5V23.5C32 26.3 29.8 28.5 27 28.5H18.5L12.5 33V28.3C11 27.5 10 25.7 10 23.5V15.5Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                      <path d="M29 19.5H31.5C33.4 19.5 35 21.1 35 23V28.5C35 30.1 34 31.4 32.5 31.8V35L28.5 32H23.5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M16.5 19.5V19.6M21 17.5V21.5M25.5 19.5V19.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <span class="qa-copy">
+                    <strong>AI Coach</strong>
+                    <span class="qa-desc">Personal Tutor</span>
+                  </span>
                 </button>
-                <button type="button" class="qa-tile qa-teal" data-goto="library">
-                  <span class="qa-icon" aria-hidden="true">📚</span>
-                  <strong>Library</strong>
-                  <span>Read &amp; Flashcards</span>
+                <button type="button" class="qa-tile qa-teal" data-goto="library" aria-label="Library: Read and Flashcards">
+                  <span class="qa-icon" aria-hidden="true">
+                    <svg viewBox="0 0 44 44" fill="none">
+                      <rect x="4" y="4" width="36" height="36" rx="12" fill="currentColor" fill-opacity="0.12"/>
+                      <path d="M9.5 14C9.5 12.6 10.6 11.5 12 11.5H19.5C20.9 11.5 22 12.6 22 14V31.5C20.5 30.2 18.5 29.5 16.2 29.5H11.5C10.4 29.5 9.5 28.6 9.5 27.5V14Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                      <path d="M34.5 14C34.5 12.6 33.4 11.5 32 11.5H24.5C23.1 11.5 22 12.6 22 14V31.5C23.5 30.2 25.5 29.5 27.8 29.5H32.5C33.6 29.5 34.5 28.6 34.5 27.5V14Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                      <path d="M27.5 11.5V19L29.7 17.3L31.9 19V11.5" fill="currentColor"/>
+                      <path d="M13.5 17.5H18.2M13.5 22H18.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <span class="qa-copy">
+                    <strong>Library</strong>
+                    <span class="qa-desc">Read &amp; Flashcards</span>
+                  </span>
                 </button>
-                <button type="button" class="qa-tile qa-green" data-goto="practice">
-                  <span class="qa-icon" aria-hidden="true">🎯</span>
-                  <strong>Practice</strong>
-                  <span>Challenges</span>
+                <button type="button" class="qa-tile qa-green" data-goto="practice" aria-label="Practice: Challenges">
+                  <span class="qa-icon" aria-hidden="true">
+                    <svg viewBox="0 0 44 44" fill="none">
+                      <rect x="4" y="4" width="36" height="36" rx="12" fill="currentColor" fill-opacity="0.12"/>
+                      <circle cx="21" cy="23" r="11" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="21" cy="23" r="6.5" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+                      <circle cx="21" cy="23" r="2.6" fill="currentColor"/>
+                      <path d="M22.5 21.5L33 11M33 11H28.5M33 11V15.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="qa-copy">
+                    <strong>Practice</strong>
+                    <span class="qa-desc">Challenges</span>
+                  </span>
                 </button>
-                <button type="button" class="qa-tile qa-orange" data-goto="simulators">
-                  <span class="qa-icon" aria-hidden="true">🧪</span>
-                  <strong>Simulators</strong>
-                  <span>5 Visual Labs</span>
+                <button type="button" class="qa-tile qa-orange" data-goto="simulators" aria-label="Simulators: 5 Visual Labs">
+                  <span class="qa-icon" aria-hidden="true">
+                    <svg viewBox="0 0 44 44" fill="none">
+                      <rect x="4" y="4" width="36" height="36" rx="12" fill="currentColor" fill-opacity="0.12"/>
+                      <path d="M17.5 10.5H26.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                      <path d="M19 10.5V17.5L12.6 28.2C11.6 29.9 12.8 32 14.8 32H29.2C31.2 32 32.4 29.9 31.4 28.2L25 17.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M15.2 24.5H28.8L31 28.2C31.7 29.5 30.8 31.2 29.2 31.2H14.8C13.2 31.2 12.3 29.5 13 28.2L15.2 24.5Z" fill="currentColor" fill-opacity="0.32"/>
+                      <circle cx="20" cy="27.5" r="1.4" fill="currentColor"/>
+                      <circle cx="25" cy="28.2" r="1.1" fill="currentColor"/>
+                      <circle cx="22.5" cy="21" r="1.2" fill="currentColor" fill-opacity="0.7"/>
+                    </svg>
+                  </span>
+                  <span class="qa-copy">
+                    <strong>Simulators</strong>
+                    <span class="qa-desc">5 Visual Labs</span>
+                  </span>
                 </button>
-                <button type="button" class="qa-tile qa-pink" data-goto="playground">
-                  <span class="qa-icon" aria-hidden="true">💻</span>
-                  <strong>Playground</strong>
-                  <span>Code Sandbox</span>
+                <button type="button" class="qa-tile qa-pink" data-goto="playground" aria-label="Playground: Code Sandbox">
+                  <span class="qa-icon" aria-hidden="true">
+                    <svg viewBox="0 0 44 44" fill="none">
+                      <rect x="4" y="4" width="36" height="36" rx="12" fill="currentColor" fill-opacity="0.12"/>
+                      <rect x="9.5" y="11" width="25" height="22" rx="4.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/>
+                      <path d="M9.5 16.5H34.5" stroke="currentColor" stroke-width="1.8"/>
+                      <circle cx="13.5" cy="13.8" r="1" fill="currentColor"/>
+                      <circle cx="16.8" cy="13.8" r="1" fill="currentColor"/>
+                      <path d="M14.5 21.5L18.5 24.8L14.5 28" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M21.5 28H28.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <span class="qa-copy">
+                    <strong>Playground</strong>
+                    <span class="qa-desc">Code Sandbox</span>
+                  </span>
                 </button>
               </div>
             </div>

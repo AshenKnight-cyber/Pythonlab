@@ -2076,6 +2076,112 @@
     };
   }
 
+  function getOutputPredictionChallenges() {
+    const excludedIds = new Set(['ch3', 'ch10']);
+    return CHALLENGES.filter((c) => !excludedIds.has(c.id));
+  }
+
+  function getDailyChallengePool(dateKey = todayIsoDate(), count = 4) {
+    const pool = getOutputPredictionChallenges();
+    const targetCount = Math.max(3, Math.min(4, Number(count) || 4));
+    if (pool.length <= targetCount) return [...pool];
+
+    const key = String(dateKey || todayIsoDate());
+    let seed = 2166136261;
+    for (let i = 0; i < key.length; i += 1) {
+      seed ^= key.charCodeAt(i);
+      seed = Math.imul(seed, 16777619);
+    }
+    const baseOffset = Math.abs(seed);
+
+    const easy = pool.filter((c) => c.difficulty === 'Easy');
+    const medium = pool.filter((c) => c.difficulty === 'Medium');
+    const hard = pool.filter((c) => c.difficulty === 'Hard');
+
+    const picked = [];
+    const pickUnique = (bucket, salt) => {
+      if (!bucket.length) return;
+      const startIdx = (baseOffset + salt) % bucket.length;
+      for (let i = 0; i < bucket.length; i += 1) {
+        const candidate = bucket[(startIdx + i) % bucket.length];
+        if (!picked.some((item) => item.id === candidate.id)) {
+          picked.push(candidate);
+          return;
+        }
+      }
+    };
+
+    pickUnique(easy, 0);
+    pickUnique(medium, 1);
+    pickUnique(hard, 2);
+    if (targetCount >= 4) {
+      pickUnique(medium, 3);
+    }
+
+    for (let i = 0; i < pool.length && picked.length < targetCount; i += 1) {
+      const candidate = pool[(baseOffset + i) % pool.length];
+      if (!picked.some((item) => item.id === candidate.id)) {
+        picked.push(candidate);
+      }
+    }
+
+    return picked.slice(0, targetCount);
+  }
+
+  function normalizePrintedOutput(rawValue) {
+    let text = String(rawValue == null ? '' : rawValue).trim();
+    if (
+      text.length >= 2 &&
+      ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'")))
+    ) {
+      text = text.slice(1, -1).trim();
+    }
+    if (!text) return '';
+
+    const tokens = text
+      .replace(/\r\n/g, '\n')
+      .split(/[\s,]+/)
+      .map((part) => {
+        let cleaned = part.trim();
+        if (
+          cleaned.length >= 2 &&
+          ((cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+            (cleaned.startsWith("'") && cleaned.endsWith("'")))
+        ) {
+          cleaned = cleaned.slice(1, -1).trim();
+        }
+        return cleaned.toLowerCase();
+      })
+      .filter(Boolean);
+
+    return tokens.join(' ');
+  }
+
+  function evaluateChallengeTextAnswer(challenge, rawInput) {
+    const expectedDisplay =
+      challenge && Array.isArray(challenge.options) && Number.isInteger(challenge.correctIndex)
+        ? String(challenge.options[challenge.correctIndex] || '')
+        : '';
+    const trimmed = String(rawInput == null ? '' : rawInput).trim();
+    if (!trimmed) {
+      return {
+        isCorrect: false,
+        isEmpty: true,
+        normalizedUser: '',
+        expectedDisplay
+      };
+    }
+
+    const normalizedUser = normalizePrintedOutput(trimmed);
+    const normalizedExpected = normalizePrintedOutput(expectedDisplay);
+    return {
+      isCorrect: Boolean(normalizedExpected && normalizedUser === normalizedExpected),
+      isEmpty: false,
+      normalizedUser,
+      expectedDisplay
+    };
+  }
+
   function touchActiveStreak(state, currentDateStr = todayIsoDate()) {
     const curStreak = Number(state.streak) || 0;
     if (!state.lastActiveDate || curStreak <= 0) {
@@ -5269,6 +5375,9 @@
     getModuleProgress,
     completeLesson,
     solveChallenge,
+    getOutputPredictionChallenges,
+    getDailyChallengePool,
+    evaluateChallengeTextAnswer,
     updateStreakOnVisit,
     isSoundEnabled,
     setSoundEnabled,

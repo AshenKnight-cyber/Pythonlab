@@ -139,11 +139,16 @@
       `;
       mouthPath = '<path d="M95 93 Q110 110 125 93 Z" fill="#F43F5E" stroke="#151B3B" stroke-width="2.5"/>';
       if (emotion === 'celebrate') {
-        extraMarkup = '<path d="M92 42 L98 24 L110 34 L122 24 L128 42 Z" fill="#FDE047" stroke="#D97706" stroke-width="2"/>';
+        extraMarkup = `
+          <path d="M92 42 L98 24 L110 34 L122 24 L128 42 Z" fill="#FDE047" stroke="#D97706" stroke-width="2"/>
+          <text class="celebrate-svg-star celebrate-star-a" x="34" y="48" font-size="16" font-weight="900" fill="#F59E0B">✦</text>
+          <text class="celebrate-svg-star celebrate-star-b" x="174" y="44" font-size="15" font-weight="900" fill="#7C3AED">★</text>
+          <text class="celebrate-svg-star celebrate-star-c" x="180" y="102" font-size="13" font-weight="900" fill="#38BDF8">✦</text>
+        `;
       }
     } else if (emotion === 'confused') {
       mouthPath = '<path d="M97 99 Q104 93 110 98 Q116 103 123 97" fill="none" stroke="#151B3B" stroke-width="3" stroke-linecap="round"/>';
-      extraMarkup = '<text x="152" y="54" font-size="22" font-weight="900" fill="#EF4444">?</text>';
+      extraMarkup = '<text class="mascot-confused-mark" x="156" y="54" font-size="24" font-weight="900" fill="#EF4444">?</text>';
     } else if (emotion === 'thinking') {
       eyesMarkup = `
         <circle cx="92" cy="78" r="11" fill="#FFFFFF" stroke="#151B3B" stroke-width="2"/>
@@ -196,7 +201,6 @@
             <stop offset="100%" stop-color="#FDE047" stop-opacity="0.35"/>
           </linearGradient>
         </defs>
-        <ellipse cx="110" cy="204" rx="56" ry="9" fill="#151B3B" opacity="0.16"/>
         <g class="mascot-body-group">
           <g class="mascot-tail-group">
             <path d="M156 172 C190 172 196 144 174 134 C160 128 152 142 158 154" fill="none" stroke="url(#${snakeGradId})" stroke-width="17" stroke-linecap="round"/>
@@ -217,8 +221,14 @@
           ${eyesMarkup}
           ${gogglesMarkup}
           ${mouthPath}
-          <circle cx="54" cy="152" r="7" fill="url(#${snakeGradId})"/>
-          <circle cx="166" cy="152" r="7" fill="url(#${snakeGradId})"/>
+          <g class="mascot-arm-left">
+            <path d="M62 128 C44 134 42 150 56 154 C64 156 68 148 68 140" fill="url(#${hoodieGradId})" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="54" cy="152" r="7" fill="url(#${snakeGradId})"/>
+          </g>
+          <g class="mascot-arm-right">
+            <path d="M158 128 C176 134 178 150 164 154 C156 156 152 148 152 140" fill="url(#${hoodieGradId})" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="166" cy="152" r="7" fill="url(#${snakeGradId})"/>
+          </g>
           ${gradCap}
           ${extraMarkup}
         </g>
@@ -338,27 +348,6 @@
   }
   window.toggleMascotGoggles = toggleMascotGoggles;
 
-  const MASCOT_ART = {
-    hero: 'src/assets/images/welcome_island_hero_1795673318155.jpg',
-    teacher: 'src/assets/images/mascot_teacher_1795673318689.jpg',
-    celebrate: 'src/assets/images/mascot_celebrate_1795673319442.jpg'
-  };
-
-  function buildThinkingOverlayMarkup() {
-    return `
-      <div class="mascot-thinking-overlay" aria-hidden="true">
-        <span class="think-halo-ring"></span>
-        <span class="think-dot think-dot-sm"></span>
-        <span class="think-dot think-dot-md"></span>
-        <div class="think-cloud-bubble">
-          <span class="think-pulse-dot"></span>
-          <span class="think-pulse-dot"></span>
-          <span class="think-pulse-dot"></span>
-        </div>
-      </div>
-    `;
-  }
-
   function setMascot(slotId, emotion = 'idle', withGradCap = false, withGoggles = false) {
     const slot = document.getElementById(slotId);
     if (!slot) return;
@@ -375,51 +364,16 @@
     slot.classList.add('mascot-' + emotion);
 
     if (emotion === 'celebrate') {
-      slot.classList.add('mascot-celebrate-stage');
       slot.innerHTML = `
-        <div class="celebrate-python-stage" data-testid="celebrate-goggles-stage">
-          <span class="stage-star stage-star-1" aria-hidden="true">✦</span>
-          <span class="stage-star stage-star-2" aria-hidden="true">★</span>
-          <span class="stage-star stage-star-3" aria-hidden="true">✦</span>
-          <div class="stage-ground" aria-hidden="true"></div>
-          <div class="python-mover" data-testid="moving-python-goggles">
-            ${createMascotSvg('celebrate', false, false)}
-          </div>
+        <div class="python-mover" data-testid="moving-python-goggles">
+          ${createMascotSvg('celebrate', false, false)}
         </div>
       `;
       toggleMascotGoggles(slot, true);
       return;
     }
 
-    let artSrc = null;
-    if (emotion === 'happy') {
-      artSrc = MASCOT_ART.celebrate;
-    } else if (emotion === 'thinking') {
-      artSrc = withGradCap ? MASCOT_ART.teacher : MASCOT_ART.hero;
-    } else if (withGradCap && emotion === 'idle') {
-      artSrc = MASCOT_ART.teacher;
-    }
-
-    const thinkingOverlay = emotion === 'thinking' ? buildThinkingOverlayMarkup() : '';
-
-    if (artSrc) {
-      const svgFallback = createMascotSvg(emotion, withGradCap, false);
-      slot.innerHTML = `
-        <div class="mascot-art-badge">
-          <img
-            src="${artSrc}"
-            alt="Pybie the Python mascot (${emotion})"
-            class="mascot-portrait-img"
-            referrerPolicy="no-referrer"
-            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-          />
-          <div class="mascot-svg-wrap hidden">${svgFallback}</div>
-        </div>
-        ${thinkingOverlay}
-      `;
-    } else {
-      slot.innerHTML = `${createMascotSvg(emotion, withGradCap, false)}${thinkingOverlay}`;
-    }
+    slot.innerHTML = createMascotSvg(emotion, withGradCap, false);
     if (withGoggles) {
       toggleMascotGoggles(slot, true);
     }
@@ -698,6 +652,10 @@
     if (viewName !== 'dashboard') {
       stopHeroLogoLoop();
       stopHeroFlowLoop();
+      stopDailyChallengeTimers();
+    }
+    if (viewName !== 'map') {
+      stopMapWaterfallLoop();
     }
 
     if (viewName === 'dashboard') renderDashboard();
@@ -727,97 +685,128 @@
   }
 
   // =========================================================================
-  // MINIMALIST FLOWING HERO CANVAS (Claude-inspired Organic Contour Field)
+  // CHOREOGRAPHED HERO ANIMATION (Hand + Lab Flask Monoline & Terracotta Actor)
   // =========================================================================
   let heroFlowRafId = null;
   let heroFlowInitDone = false;
   let heroFlowSize = { w: 0, h: 0, dpr: 1 };
   let heroFlowPointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, weight: 0, targetWeight: 0 };
   let heroFlowLastTime = 0;
-  let heroFlowPhase = 4.2;
+  let heroFlowPhase = 0.12;
 
-  const HERO_FLOW_STRANDS = Array.from({ length: 16 }, (_, idx) => {
-    const t = idx / 15;
-    return {
-      idx,
-      yRatio: 0.16 + t * 0.68,
-      amp1: 14 + (idx % 5) * 4.5,
-      amp2: 6 + ((idx * 3) % 7) * 2.2,
-      freq1: 1.35 + (idx % 4) * 0.28,
-      freq2: 2.65 + ((idx + 2) % 3) * 0.45,
-      speed: 0.24 + (idx % 5) * 0.045,
-      phaseOffset: idx * 0.52,
-      width: idx % 4 === 0 ? 1.35 : idx % 2 === 0 ? 1.0 : 0.78,
-      paletteSlot: idx % 4
-    };
-  });
+  const HERO_CYCLE_DURATION = 14.0;
 
-  const HERO_FLOW_NODES = [
-    { strandIdx: 2, offset: 0.12, speed: 0.048, r: 2.1 },
-    { strandIdx: 5, offset: 0.44, speed: 0.038, r: 2.4 },
-    { strandIdx: 8, offset: 0.76, speed: 0.044, r: 2.0 },
-    { strandIdx: 11, offset: 0.29, speed: 0.036, r: 2.3 },
-    { strandIdx: 13, offset: 0.63, speed: 0.052, r: 1.9 }
+  // Matched 45-point continuous monoline path:
+  // Left Hand (0..22) -> Under-Logo Sweeping Ribbon (23..28) -> Right Lab Flask + Liquid Wave (29..44)
+  // Only index/thumb vertices (13..20) move between OPEN and PINCH so the rest stays rock-steady.
+  const HERO_MONOLINE_OPEN = [
+    // Pinky (0..4)
+    [0.075, 0.720], [0.073, 0.590], [0.086, 0.558], [0.100, 0.590], [0.105, 0.670],
+    // Ring (5..8)
+    [0.112, 0.520], [0.127, 0.488], [0.141, 0.520], [0.145, 0.660],
+    // Middle (9..12)
+    [0.153, 0.500], [0.169, 0.466], [0.184, 0.500], [0.186, 0.660],
+    // Index & Thumb - Open Pose (13..22)
+    [0.194, 0.522], [0.209, 0.490], [0.222, 0.525], [0.224, 0.670],
+    [0.236, 0.638], [0.254, 0.580], [0.272, 0.576], [0.278, 0.622],
+    [0.264, 0.712], [0.252, 0.772],
+    // Sweeping Ribbon Under PythonLab Logo (23..28)
+    [0.292, 0.858], [0.390, 0.904], [0.510, 0.910], [0.630, 0.892], [0.716, 0.842], [0.754, 0.794],
+    // Right Erlenmeyer Lab Flask + Liquid Wave (29..44)
+    [0.805, 0.798], [0.890, 0.795], [0.922, 0.768], [0.914, 0.710],
+    [0.868, 0.495], [0.864, 0.312], [0.884, 0.276], [0.873, 0.252],
+    [0.797, 0.252], [0.786, 0.276], [0.806, 0.312], [0.802, 0.495],
+    [0.752, 0.692], [0.790, 0.654], [0.840, 0.686], [0.888, 0.642]
   ];
 
-  function getHeroFlowPalette(isDark) {
-    if (isDark) {
-      return {
-        strokes: [
-          [245, 158, 11, 0.19],   // warm amber whisper
-          [167, 139, 250, 0.22],  // soft violet
-          [56, 189, 248, 0.21],   // cerulean sky
-          [148, 163, 184, 0.14]   // cool slate
-        ],
-        ribbons: [
-          ['rgba(245, 158, 11, 0.0)', 'rgba(245, 158, 11, 0.048)', 'rgba(167, 139, 250, 0.036)', 'rgba(56, 189, 248, 0.0)'],
-          ['rgba(124, 58, 237, 0.0)', 'rgba(139, 92, 246, 0.068)', 'rgba(56, 189, 248, 0.055)', 'rgba(56, 189, 248, 0.0)'],
-          ['rgba(56, 189, 248, 0.0)', 'rgba(56, 189, 248, 0.055)', 'rgba(245, 158, 11, 0.032)', 'rgba(245, 158, 11, 0.0)']
-        ],
-        nodeCore: 'rgba(226, 232, 240, 0.85)',
-        nodeGlow: 'rgba(56, 189, 248, 0.35)'
-      };
-    }
-    return {
-      strokes: [
-        [217, 119, 6, 0.145],    // warm terracotta/amber
-        [109, 40, 217, 0.14],    // refined indigo-violet
-        [14, 165, 233, 0.145],   // crisp sky
-        [71, 85, 105, 0.095]     // subtle editorial slate
-      ],
-      ribbons: [
-        ['rgba(245, 158, 11, 0.0)', 'rgba(245, 158, 11, 0.045)', 'rgba(124, 58, 237, 0.032)', 'rgba(56, 189, 248, 0.0)'],
-        ['rgba(124, 58, 237, 0.0)', 'rgba(124, 58, 237, 0.045)', 'rgba(56, 189, 248, 0.042)', 'rgba(56, 189, 248, 0.0)'],
-        ['rgba(14, 165, 233, 0.0)', 'rgba(14, 165, 233, 0.038)', 'rgba(245, 158, 11, 0.028)', 'rgba(245, 158, 11, 0.0)']
-      ],
-      nodeCore: 'rgba(79, 70, 229, 0.55)',
-      nodeGlow: 'rgba(124, 58, 237, 0.18)'
-    };
+  const HERO_MONOLINE_PINCH = [
+    // Pinky (0..4)
+    [0.075, 0.720], [0.073, 0.590], [0.086, 0.558], [0.100, 0.590], [0.105, 0.670],
+    // Ring (5..8)
+    [0.112, 0.520], [0.127, 0.488], [0.141, 0.520], [0.145, 0.660],
+    // Middle (9..12)
+    [0.153, 0.500], [0.169, 0.466], [0.184, 0.500], [0.186, 0.660],
+    // Index & Thumb - Curled Pinch Loop Holding Stem (13..22)
+    [0.196, 0.520], [0.214, 0.495], [0.236, 0.526], [0.219, 0.575],
+    [0.226, 0.616], [0.246, 0.600], [0.241, 0.544], [0.266, 0.596],
+    [0.264, 0.710], [0.252, 0.772],
+    // Sweeping Ribbon Under PythonLab Logo (23..28)
+    [0.292, 0.858], [0.390, 0.904], [0.510, 0.910], [0.630, 0.892], [0.716, 0.842], [0.754, 0.794],
+    // Right Erlenmeyer Lab Flask + Liquid Wave (29..44)
+    [0.805, 0.798], [0.890, 0.795], [0.922, 0.768], [0.914, 0.710],
+    [0.868, 0.495], [0.864, 0.312], [0.884, 0.276], [0.873, 0.252],
+    [0.797, 0.252], [0.786, 0.276], [0.806, 0.312], [0.802, 0.495],
+    [0.752, 0.692], [0.790, 0.654], [0.840, 0.686], [0.888, 0.642]
+  ];
+
+  // Terracotta constellation radiating cleanly in left & upper sky around Pybie
+  const HERO_CONSTELLATION_HUB = [0.228, 0.332, 0.042];
+  const HERO_CONSTELLATION_TARGETS = [
+    [0.228, 0.332, 0.042], // 0: Central Hub
+    [0.088, 0.250, 0.032], // 1: Outer Left
+    [0.160, 0.138, 0.035], // 2: Top Left
+    [0.352, 0.145, 0.034], // 3: High Center-Left
+    [0.558, 0.168, 0.036], // 4: High Center-Right
+    [0.314, 0.424, 0.034], // 5: Inner Hand Bridge
+    [0.116, 0.425, 0.032]  // 6: Lower Left
+  ];
+
+  const HERO_CONSTELLATION_EDGES = [
+    [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+    [3, 4], [4, 5]
+  ];
+
+  function heroClamp01(v) {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
   }
 
-  function evaluateStrandY(strand, u, phase, h) {
-    const baseY = strand.yRatio * h;
-    // Gentle pinch envelope behind the center PythonLab wordmark for Claude-like woven silk depth
-    const distFromCenter = (u - 0.5) * 2;
-    const pinch = 0.68 + 0.32 * (distFromCenter * distFromCenter);
-    const centeredOffset = (baseY - h * 0.52) * pinch + h * 0.52;
+  function heroSmoothstep(a, b, x) {
+    const u = heroClamp01((x - a) / (b - a));
+    return u * u * (3 - 2 * u);
+  }
 
-    const p = phase * strand.speed + strand.phaseOffset;
-    const wave1 = Math.sin(u * Math.PI * strand.freq1 + p) * strand.amp1;
-    const wave2 = Math.cos(u * Math.PI * strand.freq2 - p * 0.72) * strand.amp2;
-    const drift = Math.sin(u * Math.PI * 0.85 + phase * 0.14 + strand.idx * 0.25) * 8;
+  function heroEaseInOutCubic(x) {
+    const u = heroClamp01(x);
+    return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  }
 
-    let pointerDeflect = 0;
-    if (heroFlowPointer.weight > 0.005) {
-      const dx = u - heroFlowPointer.x;
-      const dy = (centeredOffset / Math.max(h, 1)) - heroFlowPointer.y;
-      const d2 = dx * dx * 5.2 + dy * dy * 7.5;
-      const influence = Math.exp(-d2);
-      const dir = dy >= 0 ? 1 : -1;
-      pointerDeflect = dir * influence * 16 * heroFlowPointer.weight;
+  function heroEaseOutBack(x) {
+    const u = heroClamp01(x) - 1;
+    const c1 = 1.65;
+    const c3 = c1 + 1;
+    return 1 + c3 * u * u * u + c1 * u * u;
+  }
+
+  function sampleCatmullRom(points, subdivPerSeg) {
+    const out = [];
+    const n = points.length;
+    if (n < 2) return points.slice();
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = points[Math.max(0, i - 1)];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[Math.min(n - 1, i + 2)];
+      for (let s = 0; s < subdivPerSeg; s++) {
+        const t = s / subdivPerSeg;
+        const t2 = t * t;
+        const t3 = t2 * t;
+        const x = 0.5 * (
+          (2 * p1[0]) +
+          (-p0[0] + p2[0]) * t +
+          (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+          (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+        );
+        const y = 0.5 * (
+          (2 * p1[1]) +
+          (-p0[1] + p2[1]) * t +
+          (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+          (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+        );
+        out.push([x, y]);
+      }
     }
-
-    return centeredOffset + wave1 + wave2 + drift + pointerDeflect;
+    out.push([points[n - 1][0], points[n - 1][1]]);
+    return out;
   }
 
   function resizeHeroFlowCanvas() {
@@ -835,6 +824,31 @@
     return true;
   }
 
+  function drawOrganicBridge(ctx, x1, y1, r1, x2, y2, r2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1) return;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const px = -uy;
+    const py = ux;
+
+    const w1 = r1 * 0.42;
+    const w2 = r2 * 0.42;
+    const wMid = Math.min(r1, r2) * 0.14;
+    const mx = (x1 + x2) * 0.5;
+    const my = (y1 + y2) * 0.5;
+
+    ctx.beginPath();
+    ctx.moveTo(x1 + px * w1, y1 + py * w1);
+    ctx.quadraticCurveTo(mx + px * wMid, my + py * wMid, x2 + px * w2, y2 + py * w2);
+    ctx.lineTo(x2 - px * w2, y2 - py * w2);
+    ctx.quadraticCurveTo(mx - px * wMid, my - py * wMid, x1 - px * w1, y1 - py * w1);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function drawHeroFlowFrame(phase) {
     const canvas = document.getElementById('hero-flow-canvas');
     if (!canvas) return;
@@ -847,100 +861,233 @@
     ctx.clearRect(0, 0, w, h);
 
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const palette = getHeroFlowPalette(isDark);
-    const steps = Math.max(44, Math.round(w / 14));
+    const minDim = Math.min(w, h);
+    const t = ((phase % HERO_CYCLE_DURATION) + HERO_CYCLE_DURATION) % HERO_CYCLE_DURATION;
 
-    // 1. Translucent Silk Veil Ribbons between paired contour strands
-    const ribbonPairs = [
-      [1, 4, palette.ribbons[0]],
-      [6, 10, palette.ribbons[1]],
-      [11, 14, palette.ribbons[2]]
-    ];
+    const strokeColor = isDark ? 'rgba(248, 250, 252, 0.90)' : 'rgba(28, 25, 23, 0.56)';
+    const terracottaColor = isDark ? '#CE7958' : '#CC7554';
+    const lineWidth = Math.max(4.0, Math.min(7.5, minDim * 0.0145));
 
-    for (let r = 0; r < ribbonPairs.length; r++) {
-      const [topIdx, botIdx, stops] = ribbonPairs[r];
-      const topStrand = HERO_FLOW_STRANDS[topIdx];
-      const botStrand = HERO_FLOW_STRANDS[botIdx];
-
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, stops[0]);
-      grad.addColorStop(0.28, stops[1]);
-      grad.addColorStop(0.68, stops[2]);
-      grad.addColorStop(1, stops[3]);
-
-      ctx.beginPath();
-      for (let i = 0; i <= steps; i++) {
-        const u = i / steps;
-        const x = u * (w + 16) - 8;
-        const y = evaluateStrandY(topStrand, u, phase, h);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      for (let i = steps; i >= 0; i--) {
-        const u = i / steps;
-        const x = u * (w + 16) - 8;
-        const y = evaluateStrandY(botStrand, u, phase, h);
-        ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
+    // Timeline Envelopes (14.0s seamless loop):
+    // 1. Monoline Self-Draw (0.10 -> 1.85) & Retract (12.95 -> 13.85)
+    let drawProgress = 0;
+    if (t >= 0.10 && t < 1.85) {
+      drawProgress = heroEaseInOutCubic((t - 0.10) / 1.75);
+    } else if (t >= 1.85 && t < 12.95) {
+      drawProgress = 1;
+    } else if (t >= 12.95 && t < 13.85) {
+      drawProgress = 1 - heroEaseInOutCubic((t - 12.95) / 0.90);
     }
 
-    // 2. Fine Harmonic Topographic Contour Strands
-    for (let s = 0; s < HERO_FLOW_STRANDS.length; s++) {
-      const strand = HERO_FLOW_STRANDS[s];
-      const [cr, cg, cb, alpha] = palette.strokes[strand.paletteSlot];
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, 0)`);
-      grad.addColorStop(0.18, `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.65).toFixed(3)})`);
-      grad.addColorStop(0.5, `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`);
-      grad.addColorStop(0.82, `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.65).toFixed(3)})`);
-      grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0)`);
+    // 2. Hand Morph: Open -> Pinch Loop (5.05 -> 6.15) & Relax (12.40 -> 13.05)
+    const pinchIn = heroSmoothstep(5.05, 6.15, t);
+    const pinchOut = heroSmoothstep(12.40, 13.05, t);
+    const pinchMix = Math.max(0, pinchIn * (1 - pinchOut));
+
+    // 3. Stem Sprout & Squash Compression
+    const stemGrow = heroClamp01(heroEaseOutBack((t - 5.45) / 0.85));
+    const stemRetract = heroSmoothstep(12.25, 12.85, t);
+    const stemMix = Math.max(0, stemGrow * (1 - stemRetract));
+
+    const squashDown = heroSmoothstep(8.35, 8.85, t);
+    const squashUp = heroSmoothstep(10.25, 11.05, t);
+    const squashAmt = Math.max(0, squashDown * (1 - squashUp));
+
+    // Gentle breeze sway on hand/stem/orb & liquid ripple inside flask
+    const swayX = Math.sin(phase * 1.45) * 0.008 * stemMix;
+    const liquidRipple = Math.sin(phase * 2.2) * 0.006;
+
+    // -------------------------------------------------------------------------
+    // DRAW CONTINUOUS MONOLINE SILHOUETTE (Hand + Sweeping Loop + Lab Flask)
+    // -------------------------------------------------------------------------
+    const blendedCtrl = HERO_MONOLINE_OPEN.map((pt, idx) => {
+      const target = HERO_MONOLINE_PINCH[idx];
+      let x = pt[0] + (target[0] - pt[0]) * pinchMix;
+      let y = pt[1] + (target[1] - pt[1]) * pinchMix;
+      if (idx >= 42) {
+        y += liquidRipple * (idx === 43 ? -1 : 1);
+      }
+      return [x * w, y * h];
+    });
+
+    const densePts = sampleCatmullRom(blendedCtrl, 5);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = strokeColor;
+    ctx.fillStyle = strokeColor;
+
+    if (drawProgress <= 0.004) {
+      // Starting pill dot before self-draw begins
+      const pillScale = t < 0.10 ? heroSmoothstep(0.0, 0.10, t) : heroSmoothstep(14.0, 13.85, t);
+      if (pillScale > 0.02) {
+        ctx.beginPath();
+        ctx.arc(densePts[0][0], densePts[0][1], lineWidth * 0.6 * pillScale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      const exactIdx = drawProgress * (densePts.length - 1);
+      const maxIdx = Math.floor(exactIdx);
+      const frac = exactIdx - maxIdx;
 
       ctx.beginPath();
-      let prevX = -8;
-      let prevY = evaluateStrandY(strand, 0, phase, h);
-      ctx.moveTo(prevX, prevY);
-
-      for (let i = 1; i <= steps; i++) {
-        const u = i / steps;
-        const x = u * (w + 16) - 8;
-        const y = evaluateStrandY(strand, u, phase, h);
-        const midX = (prevX + x) * 0.5;
-        const midY = (prevY + y) * 0.5;
-        ctx.quadraticCurveTo(prevX, prevY, midX, midY);
-        prevX = x;
-        prevY = y;
+      ctx.moveTo(densePts[0][0], densePts[0][1]);
+      for (let i = 1; i <= maxIdx; i++) {
+        ctx.lineTo(densePts[i][0], densePts[i][1]);
       }
-      ctx.lineTo(prevX, prevY);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = strand.width;
+      if (maxIdx < densePts.length - 1 && frac > 0.001) {
+        const pA = densePts[maxIdx];
+        const pB = densePts[maxIdx + 1];
+        ctx.lineTo(pA[0] + (pB[0] - pA[0]) * frac, pA[1] + (pB[1] - pA[1]) * frac);
+      }
       ctx.stroke();
     }
 
-    // 3. Sparse Luminous Traveling Motes riding selected strands
-    for (let n = 0; n < HERO_FLOW_NODES.length; n++) {
-      const node = HERO_FLOW_NODES[n];
-      const strand = HERO_FLOW_STRANDS[node.strandIdx];
-      const u = (node.offset + phase * node.speed) % 1;
-      const edgeFade = Math.sin(u * Math.PI);
-      if (edgeFade <= 0.02) continue;
+    // Draw Stem growing from Hand Pinch Loop -> Terracotta Orb
+    const pinchOriginX = 0.238 * w;
+    const pinchOriginY = 0.542 * h;
+    const orbBaseX = (0.232 + swayX) * w;
+    const orbBaseY = (0.338 + squashAmt * 0.125) * h;
 
-      const x = u * (w + 16) - 8;
-      const y = evaluateStrandY(strand, u, phase, h);
+    if (stemMix > 0.01) {
+      const tipX = pinchOriginX + (orbBaseX - pinchOriginX) * stemMix;
+      const tipY = pinchOriginY + (orbBaseY - pinchOriginY) * stemMix;
+      const ctrlX = (pinchOriginX + tipX) * 0.5 - 0.012 * w * stemMix;
+      const ctrlY = (pinchOriginY + tipY) * 0.5;
 
+      ctx.beginPath();
+      ctx.moveTo(pinchOriginX, pinchOriginY);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+      ctx.lineWidth = lineWidth * 0.92;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // -------------------------------------------------------------------------
+    // DRAW TERRACOTTA ACTOR (Dot -> Constellation -> Blooming Orb -> Bubbles)
+    // -------------------------------------------------------------------------
+    const dotIn = heroEaseOutBack((t - 1.25) / 0.65);
+    const dotOut = heroSmoothstep(12.45, 13.05, t);
+    const actorVisible = Math.max(0, dotIn * (1 - dotOut));
+
+    if (actorVisible > 0.01) {
       ctx.save();
-      ctx.globalAlpha = edgeFade * 0.9;
-      ctx.beginPath();
-      ctx.arc(x, y, node.r * 3.1, 0, Math.PI * 2);
-      ctx.fillStyle = palette.nodeGlow;
-      ctx.fill();
+      ctx.globalAlpha = (isDark ? 0.92 : 0.84) * Math.min(1, actorVisible);
+      ctx.fillStyle = terracottaColor;
 
-      ctx.beginPath();
-      ctx.arc(x, y, node.r, 0, Math.PI * 2);
-      ctx.fillStyle = palette.nodeCore;
-      ctx.fill();
+      // Constellation Burst (1.95 -> 3.00) & Collapse (4.85 -> 5.95)
+      const burstOut = t >= 1.95 ? heroEaseOutBack((t - 1.95) / 1.00) : 0;
+      const burstIn = heroSmoothstep(4.85, 5.95, t);
+      const constellationMix = Math.max(0, burstOut * (1 - burstIn));
+
+      // Blooming Flower / Balloon Orb (5.75 -> 6.60)
+      const bloomMix = t >= 5.75 ? heroEaseOutBack((t - 5.75) / 0.85) : 0;
+
+      if (constellationMix > 0.01) {
+        const nodes = HERO_CONSTELLATION_TARGETS.map((target, idx) => {
+          const hx = HERO_CONSTELLATION_HUB[0];
+          const hy = HERO_CONSTELLATION_HUB[1];
+          const hr = HERO_CONSTELLATION_HUB[2];
+
+          let nx = hx + (target[0] - hx) * constellationMix;
+          let ny = hy + (target[1] - hy) * constellationMix;
+          const nr = (hr + (target[2] - hr) * constellationMix) * minDim;
+
+          // Subtle breathing drift while constellation is expanded
+          nx += Math.sin(phase * 1.1 + idx * 1.7) * 0.008 * constellationMix;
+          ny += Math.cos(phase * 0.95 + idx * 2.1) * 0.008 * constellationMix;
+
+          // Gentle pointer attraction
+          if (heroFlowPointer.weight > 0.01) {
+            const pdx = heroFlowPointer.x - nx;
+            const pdy = heroFlowPointer.y - ny;
+            const pDist = Math.hypot(pdx, pdy);
+            if (pDist < 0.36) {
+              const pull = (1 - pDist / 0.36) * 0.04 * heroFlowPointer.weight * constellationMix;
+              nx += pdx * pull;
+              ny += pdy * pull;
+            }
+          }
+
+          return { x: nx * w, y: ny * h, r: Math.max(6, nr) };
+        });
+
+        for (let e = 0; e < HERO_CONSTELLATION_EDGES.length; e++) {
+          const [iA, iB] = HERO_CONSTELLATION_EDGES[e];
+          drawOrganicBridge(ctx, nodes[iA].x, nodes[iA].y, nodes[iA].r, nodes[iB].x, nodes[iB].y, nodes[iB].r);
+        }
+
+        for (let i = 0; i < nodes.length; i++) {
+          ctx.beginPath();
+          ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Single Terracotta Dot / Blooming Orb / Squashed Petal
+        const baseRadius = (0.036 + 0.030 * bloomMix) * minDim * Math.min(1, actorVisible);
+        const orbX = t < 5.75 ? HERO_CONSTELLATION_HUB[0] * w : orbBaseX;
+        const orbY = t < 5.75 ? HERO_CONSTELLATION_HUB[1] * h : orbBaseY;
+        const scaleX = 1 + 0.44 * squashAmt;
+        const scaleY = 1 - 0.56 * squashAmt;
+
+        ctx.save();
+        ctx.translate(orbX, orbY);
+        ctx.scale(scaleX, scaleY);
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2, baseRadius), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3 Ascending Terracotta Thought Bubbles during Squash (8.55 -> 10.65)
+        if (t >= 8.55 && t <= 10.75) {
+          const handBubbles = [
+            { delay: 0.00, dur: 1.55, startX: 0.222, startY: 0.420, endX: 0.194, endY: 0.335, rRatio: 0.013 },
+            { delay: 0.18, dur: 1.65, startX: 0.214, startY: 0.380, endX: 0.172, endY: 0.255, rRatio: 0.021 },
+            { delay: 0.36, dur: 1.75, startX: 0.220, startY: 0.340, endX: 0.205, endY: 0.155, rRatio: 0.030 }
+          ];
+          for (let b = 0; b < handBubbles.length; b++) {
+            const hb = handBubbles[b];
+            const bt = (t - 8.55 - hb.delay) / hb.dur;
+            if (bt > 0 && bt < 1) {
+              const rise = heroEaseInOutCubic(bt);
+              const pop = Math.sin(bt * Math.PI);
+              const bx = (hb.startX + (hb.endX - hb.startX) * rise) * w;
+              const by = (hb.startY + (hb.endY - hb.startY) * rise) * h;
+              const br = hb.rRatio * minDim * Math.pow(pop, 0.55);
+              if (br > 0.8) {
+                ctx.beginPath();
+                ctx.arc(bx, by, br, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // 2 Subtle Cohesive Terracotta Bubbles Rising from the Right Lab Flask Mouth
+          const flaskBubbles = [
+            { delay: 0.15, dur: 1.60, startX: 0.835, startY: 0.235, endX: 0.822, endY: 0.150, rRatio: 0.013 },
+            { delay: 0.38, dur: 1.65, startX: 0.842, startY: 0.225, endX: 0.860, endY: 0.108, rRatio: 0.020 }
+          ];
+          for (let f = 0; f < flaskBubbles.length; f++) {
+            const fb = flaskBubbles[f];
+            const ft = (t - 8.55 - fb.delay) / fb.dur;
+            if (ft > 0 && ft < 1) {
+              const rise = heroEaseInOutCubic(ft);
+              const pop = Math.sin(ft * Math.PI);
+              const fx = (fb.startX + (fb.endX - fb.startX) * rise) * w;
+              const fy = (fb.startY + (fb.endY - fb.startY) * rise) * h;
+              const fr = fb.rRatio * minDim * Math.pow(pop, 0.55);
+              if (fr > 0.8) {
+                ctx.beginPath();
+                ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+        }
+      }
+
       ctx.restore();
     }
   }
@@ -995,7 +1142,7 @@
 
     if (isReducedMotionEnabled()) {
       heroFlowPointer.weight = 0;
-      drawHeroFlowFrame(4.2);
+      drawHeroFlowFrame(3.8);
       return;
     }
 
@@ -1076,41 +1223,55 @@
   }
 
   // =========================================================================
-  // SIGNUP / WELCOME MINIMALIST ORBITAL FLOW + LOGO LOOP
+  // SIGNUP / WELCOME CHOREOGRAPHED ANIMATION (Lightbulb + Rocket Monoline)
   // =========================================================================
   let welcomeFlowRafId = null;
   let welcomeFlowInitDone = false;
   let welcomeFlowSize = { w: 0, h: 0, dpr: 1 };
   let welcomeFlowPointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, weight: 0, targetWeight: 0 };
   let welcomeFlowLastTime = 0;
-  let welcomeFlowPhase = 2.6;
+  let welcomeFlowPhase = 0.12;
   let welcomeLogoLoopTimer = null;
   let welcomeLogoFadeTimer = null;
 
-  const WELCOME_ORBIT_RINGS = Array.from({ length: 9 }, (_, idx) => {
-    const t = idx / 8;
-    return {
-      idx,
-      radiusRatio: 0.22 + t * 0.28,
-      freqA: 2 + (idx % 3),
-      freqB: 3 + ((idx + 1) % 4),
-      ampA: 0.035 + (idx % 3) * 0.014,
-      ampB: 0.022 + ((idx + 2) % 3) * 0.01,
-      speedA: (idx % 2 === 0 ? 1 : -1) * (0.22 + idx * 0.025),
-      speedB: (idx % 2 === 0 ? -1 : 1) * (0.16 + idx * 0.02),
-      phaseOffset: idx * 0.72,
-      lineWidth: idx % 3 === 0 ? 1.25 : idx % 2 === 0 ? 0.95 : 0.75,
-      paletteSlot: idx % 4
-    };
-  });
+  const WELCOME_CYCLE_DURATION = 14.0;
 
-  const WELCOME_ORBIT_MOTES = [
-    { ringIdx: 1, angleOffset: 0.4, speed: 0.26, r: 2.1 },
-    { ringIdx: 3, angleOffset: 2.1, speed: -0.21, r: 2.4 },
-    { ringIdx: 4, angleOffset: 4.3, speed: 0.18, r: 2.0 },
-    { ringIdx: 6, angleOffset: 1.2, speed: -0.15, r: 2.3 },
-    { ringIdx: 7, angleOffset: 3.7, speed: 0.14, r: 1.9 },
-    { ringIdx: 8, angleOffset: 5.4, speed: -0.12, r: 2.2 }
+  // 37-point continuous single-line illustration:
+  // Upper-Left Idea Lightbulb (0..16) -> Outer Frame & Bottom Sweep (17..25) -> Upper-Right Launch Rocket (26..36)
+  const WELCOME_MONOLINE_PATH = [
+    // Lightbulb Filament & Screw Base (0..8)
+    [0.126, 0.270], [0.142, 0.242], [0.158, 0.270], [0.153, 0.352],
+    [0.142, 0.404], [0.124, 0.352],
+    // Lightbulb Glass Dome (6..12)
+    [0.088, 0.312], [0.078, 0.242], [0.102, 0.172], [0.142, 0.152],
+    [0.184, 0.172], [0.206, 0.242], [0.194, 0.312],
+    // Bulb Collar Wrap & Left Margin Descent (13..19)
+    [0.166, 0.352], [0.118, 0.366], [0.074, 0.436],
+    [0.070, 0.620], [0.078, 0.785], [0.128, 0.870],
+    // Smooth Sweep Beneath Caption & Tagline (19..24)
+    [0.310, 0.916], [0.500, 0.922], [0.690, 0.916], [0.872, 0.870],
+    // Right Margin Ascent to Rocket (23..26)
+    [0.922, 0.785], [0.928, 0.620], [0.922, 0.460],
+    // Upper-Right Rocket Ship Silhouette (26..36)
+    [0.914, 0.386], [0.908, 0.318], [0.890, 0.294], [0.894, 0.214],
+    [0.858, 0.130], [0.822, 0.214], [0.826, 0.294], [0.806, 0.318],
+    [0.800, 0.386], [0.830, 0.364], [0.886, 0.364]
+  ];
+
+  // Upper-sky constellation arching cleanly above Pybie between Lightbulb and Rocket
+  const WELCOME_CONSTELLATION_HUB = [0.246, 0.188, 0.040];
+  const WELCOME_CONSTELLATION_TARGETS = [
+    [0.246, 0.188, 0.040], // 0: Idea Spark Hub near Lightbulb
+    [0.142, 0.088, 0.030], // 1: Above Bulb Crown
+    [0.358, 0.098, 0.034], // 2: Left Sky Star
+    [0.500, 0.132, 0.036], // 3: Center Apex above Pybie
+    [0.658, 0.096, 0.034], // 4: Right Sky Star
+    [0.768, 0.184, 0.032], // 5: Near Rocket Nose
+    [0.498, 0.066, 0.028]  // 6: High Crown Star
+  ];
+
+  const WELCOME_CONSTELLATION_EDGES = [
+    [0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [2, 6], [3, 6], [4, 6]
   ];
 
   function isWelcomeScreenVisible() {
@@ -1133,22 +1294,6 @@
     return true;
   }
 
-  function evaluateOrbitPoint(ring, theta, phase, cx, cy, minDim) {
-    const baseR = ring.radiusRatio * minDim;
-    const harmonic =
-      1 +
-      Math.sin(ring.freqA * theta + phase * ring.speedA + ring.phaseOffset) * ring.ampA +
-      Math.cos(ring.freqB * theta - phase * ring.speedB + ring.phaseOffset * 0.6) * ring.ampB +
-      Math.sin(phase * 0.35 + ring.idx * 0.5) * 0.018;
-
-    const rx = baseR * 1.16 * harmonic;
-    const ry = baseR * 0.92 * harmonic;
-
-    const px = cx + Math.cos(theta) * rx + (welcomeFlowPointer.x - 0.5) * welcomeFlowPointer.weight * 14 * (0.4 + ring.idx * 0.08);
-    const py = cy + Math.sin(theta) * ry + (welcomeFlowPointer.y - 0.5) * welcomeFlowPointer.weight * 14 * (0.4 + ring.idx * 0.08);
-    return [px, py];
-  }
-
   function drawWelcomeFlowFrame(phase) {
     const canvas = document.getElementById('welcome-flow-canvas');
     if (!canvas) return;
@@ -1161,84 +1306,209 @@
     ctx.clearRect(0, 0, w, h);
 
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const palette = getHeroFlowPalette(isDark);
-    const cx = w * 0.5;
-    const cy = h * 0.48;
     const minDim = Math.min(w, h);
-    const segments = 96;
+    const t = ((phase % WELCOME_CYCLE_DURATION) + WELCOME_CYCLE_DURATION) % WELCOME_CYCLE_DURATION;
 
-    // 1. Subtle Vellum Orbital Ring Halos between paired harmonic orbits
-    const haloPairs = [
-      [2, 4, isDark ? 'rgba(124, 58, 237, 0.065)' : 'rgba(124, 58, 237, 0.036)'],
-      [5, 7, isDark ? 'rgba(56, 189, 248, 0.055)' : 'rgba(245, 158, 11, 0.034)']
-    ];
+    const strokeColor = isDark ? 'rgba(248, 250, 252, 0.90)' : 'rgba(28, 25, 23, 0.56)';
+    const terracottaColor = isDark ? '#CE7958' : '#CC7554';
+    const lineWidth = Math.max(3.8, Math.min(6.8, minDim * 0.0135));
 
-    for (let p = 0; p < haloPairs.length; p++) {
-      const [outerIdx, innerIdx, fillStyle] = haloPairs[p];
-      const outerRing = WELCOME_ORBIT_RINGS[outerIdx];
-      const innerRing = WELCOME_ORBIT_RINGS[innerIdx];
-
-      ctx.beginPath();
-      for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * Math.PI * 2;
-        const [x, y] = evaluateOrbitPoint(outerRing, theta, phase, cx, cy, minDim);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-
-      for (let i = segments; i >= 0; i--) {
-        const theta = (i / segments) * Math.PI * 2;
-        const [x, y] = evaluateOrbitPoint(innerRing, theta, phase, cx, cy, minDim);
-        if (i === segments) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = fillStyle;
-      ctx.fill('evenodd');
+    // Timeline Envelopes (14.0s seamless loop):
+    // 1. Self-Draw (0.10 -> 1.90) & Unwind (12.95 -> 13.85)
+    let drawProgress = 0;
+    if (t >= 0.10 && t < 1.90) {
+      drawProgress = heroEaseInOutCubic((t - 0.10) / 1.80);
+    } else if (t >= 1.90 && t < 12.95) {
+      drawProgress = 1;
+    } else if (t >= 12.95 && t < 13.85) {
+      drawProgress = 1 - heroEaseInOutCubic((t - 12.95) / 0.90);
     }
 
-    // 2. Delicate Polar-Harmonic Orbit Hairlines
-    for (let r = 0; r < WELCOME_ORBIT_RINGS.length; r++) {
-      const ring = WELCOME_ORBIT_RINGS[r];
-      const [cr, cg, cb, baseAlpha] = palette.strokes[ring.paletteSlot];
-      const alpha = Math.min(0.24, baseAlpha * 1.15);
+    // 2. Rocket Ignition Lift & Hover (8.35 -> 11.45)
+    const liftUp = heroSmoothstep(8.35, 9.15, t);
+    const liftDown = heroSmoothstep(10.55, 11.45, t);
+    const rocketLiftAmt = Math.max(0, liftUp * (1 - liftDown));
+    const rocketDy = -0.026 * rocketLiftAmt + Math.sin(phase * 3.8) * 0.004 * rocketLiftAmt;
 
-      const grad = ctx.createLinearGradient(cx - minDim * 0.5, cy - minDim * 0.4, cx + minDim * 0.5, cy + minDim * 0.4);
-      grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.4).toFixed(3)})`);
-      grad.addColorStop(0.5, `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`);
-      grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.5).toFixed(3)})`);
+    // -------------------------------------------------------------------------
+    // DRAW CONTINUOUS MONOLINE SILHOUETTE (Lightbulb -> Frame -> Rocket)
+    // -------------------------------------------------------------------------
+    const pathPts = WELCOME_MONOLINE_PATH.map((pt, idx) => {
+      let x = pt[0];
+      let y = pt[1];
+      // Rocket vertices (26..36) lift gently during ignition
+      if (idx >= 26) {
+        y += rocketDy;
+      } else if (idx === 25) {
+        y += rocketDy * 0.45;
+      }
+      return [x * w, y * h];
+    });
+
+    const densePts = sampleCatmullRom(pathPts, 5);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = strokeColor;
+    ctx.fillStyle = strokeColor;
+
+    if (drawProgress <= 0.004) {
+      const pillScale = t < 0.10 ? heroSmoothstep(0.0, 0.10, t) : heroSmoothstep(14.0, 13.85, t);
+      if (pillScale > 0.02) {
+        ctx.beginPath();
+        ctx.arc(densePts[0][0], densePts[0][1], lineWidth * 0.6 * pillScale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      const exactIdx = drawProgress * (densePts.length - 1);
+      const maxIdx = Math.floor(exactIdx);
+      const frac = exactIdx - maxIdx;
 
       ctx.beginPath();
-      for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * Math.PI * 2;
-        const [x, y] = evaluateOrbitPoint(ring, theta, phase, cx, cy, minDim);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      ctx.moveTo(densePts[0][0], densePts[0][1]);
+      for (let i = 1; i <= maxIdx; i++) {
+        ctx.lineTo(densePts[i][0], densePts[i][1]);
       }
-      ctx.closePath();
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = ring.lineWidth;
+      if (maxIdx < densePts.length - 1 && frac > 0.001) {
+        const pA = densePts[maxIdx];
+        const pB = densePts[maxIdx + 1];
+        ctx.lineTo(pA[0] + (pB[0] - pA[0]) * frac, pA[1] + (pB[1] - pA[1]) * frac);
+      }
       ctx.stroke();
     }
+    ctx.restore();
 
-    // 3. Quiet Orbital Light-Motes gliding along select harmonic rings
-    for (let m = 0; m < WELCOME_ORBIT_MOTES.length; m++) {
-      const mote = WELCOME_ORBIT_MOTES[m];
-      const ring = WELCOME_ORBIT_RINGS[mote.ringIdx];
-      const theta = mote.angleOffset + phase * mote.speed;
-      const [x, y] = evaluateOrbitPoint(ring, theta, phase, cx, cy, minDim);
+    // -------------------------------------------------------------------------
+    // DRAW TERRACOTTA ACTOR (Spark -> Sky Constellation -> Glide -> Exhaust Puff)
+    // -------------------------------------------------------------------------
+    const dotIn = heroEaseOutBack((t - 1.30) / 0.65);
+    const dotOut = heroSmoothstep(12.40, 13.00, t);
+    const actorVisible = Math.max(0, dotIn * (1 - dotOut));
 
+    if (actorVisible > 0.01) {
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(x, y, mote.r * 3.1, 0, Math.PI * 2);
-      ctx.fillStyle = palette.nodeGlow;
-      ctx.fill();
+      ctx.globalAlpha = (isDark ? 0.92 : 0.84) * Math.min(1, actorVisible);
+      ctx.fillStyle = terracottaColor;
+      ctx.strokeStyle = terracottaColor;
 
-      ctx.beginPath();
-      ctx.arc(x, y, mote.r, 0, Math.PI * 2);
-      ctx.fillStyle = palette.nodeCore;
-      ctx.fill();
+      // Constellation Burst (2.00 -> 3.00) & Collapse (4.85 -> 5.85)
+      const burstOut = t >= 2.00 ? heroEaseOutBack((t - 2.00) / 1.00) : 0;
+      const burstIn = heroSmoothstep(4.85, 5.85, t);
+      const constellationMix = Math.max(0, burstOut * (1 - burstIn));
+
+      if (constellationMix > 0.01) {
+        const nodes = WELCOME_CONSTELLATION_TARGETS.map((target, idx) => {
+          const hx = WELCOME_CONSTELLATION_HUB[0];
+          const hy = WELCOME_CONSTELLATION_HUB[1];
+          const hr = WELCOME_CONSTELLATION_HUB[2];
+
+          let nx = hx + (target[0] - hx) * constellationMix;
+          let ny = hy + (target[1] - hy) * constellationMix;
+          const nr = (hr + (target[2] - hr) * constellationMix) * minDim;
+
+          nx += Math.sin(phase * 1.15 + idx * 1.6) * 0.007 * constellationMix;
+          ny += Math.cos(phase * 0.95 + idx * 2.0) * 0.007 * constellationMix;
+
+          if (welcomeFlowPointer.weight > 0.01) {
+            const pdx = welcomeFlowPointer.x - nx;
+            const pdy = welcomeFlowPointer.y - ny;
+            const pDist = Math.hypot(pdx, pdy);
+            if (pDist < 0.34) {
+              const pull = (1 - pDist / 0.34) * 0.038 * welcomeFlowPointer.weight * constellationMix;
+              nx += pdx * pull;
+              ny += pdy * pull;
+            }
+          }
+
+          return { x: nx * w, y: ny * h, r: Math.max(5.5, nr) };
+        });
+
+        for (let e = 0; e < WELCOME_CONSTELLATION_EDGES.length; e++) {
+          const [iA, iB] = WELCOME_CONSTELLATION_EDGES[e];
+          drawOrganicBridge(ctx, nodes[iA].x, nodes[iA].y, nodes[iA].r, nodes[iB].x, nodes[iB].y, nodes[iB].r);
+        }
+        for (let i = 0; i < nodes.length; i++) {
+          ctx.beginPath();
+          ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Phase 1: Single orb glides in high arc from Lightbulb (0.246, 0.188) -> Rocket Crown (0.858, 0.082)
+        // Phase 2: Drops under Rocket nozzle (0.858, 0.398) & puffs exhaust clouds!
+        const glideMix = heroEaseInOutCubic((t - 5.85) / 1.45);
+        const dropToNozzle = heroSmoothstep(7.90, 8.65, t);
+        const returnToSky = heroSmoothstep(10.85, 11.75, t);
+        const nozzleAmt = Math.max(0, dropToNozzle * (1 - returnToSky));
+
+        let orbXNorm = WELCOME_CONSTELLATION_HUB[0] + (0.858 - WELCOME_CONSTELLATION_HUB[0]) * glideMix;
+        let orbYNorm = WELCOME_CONSTELLATION_HUB[1] + (0.082 - WELCOME_CONSTELLATION_HUB[1]) * glideMix - Math.sin(glideMix * Math.PI) * 0.045;
+
+        // Drop smoothly to Rocket thruster nozzle during ignition
+        orbYNorm = orbYNorm + (0.398 + rocketDy - orbYNorm) * nozzleAmt;
+
+        const baseRadius = (0.036 + 0.014 * Math.sin(Math.min(1, glideMix) * Math.PI * 0.5)) * minDim * Math.min(1, actorVisible);
+        const scaleX = 1 + 0.42 * nozzleAmt;
+        const scaleY = 1 - 0.50 * nozzleAmt;
+
+        ctx.save();
+        ctx.translate(orbXNorm * w, orbYNorm * h);
+        ctx.scale(scaleX, scaleY);
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2, baseRadius), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Warm Terracotta Idea Rays fanning softly around Lightbulb crown (6.25 -> 11.20)
+        const rayIn = heroSmoothstep(6.25, 6.85, t);
+        const rayOut = heroSmoothstep(10.45, 11.20, t);
+        const rayMix = Math.max(0, rayIn * (1 - rayOut));
+        if (rayMix > 0.02) {
+          const rayAngles = [-Math.PI * 0.72, -Math.PI * 0.50, -Math.PI * 0.28];
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineWidth = Math.max(2.6, lineWidth * 0.58);
+          for (let r = 0; r < rayAngles.length; r++) {
+            const ang = rayAngles[r];
+            const innerDist = 0.095 * minDim;
+            const outerDist = (0.095 + 0.045 * rayMix) * minDim;
+            const cx = 0.142 * w;
+            const cy = 0.232 * h;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * innerDist, cy + Math.sin(ang) * innerDist);
+            ctx.lineTo(cx + Math.cos(ang) * outerDist, cy + Math.sin(ang) * outerDist);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3 Terracotta Exhaust Clouds puffing below Rocket Nozzle (8.45 -> 10.75)
+        if (t >= 8.45 && t <= 10.75) {
+          const puffs = [
+            { delay: 0.00, dur: 1.55, startX: 0.858, startY: 0.405, endX: 0.838, endY: 0.495, rRatio: 0.026 },
+            { delay: 0.20, dur: 1.65, startX: 0.858, startY: 0.420, endX: 0.882, endY: 0.535, rRatio: 0.020 },
+            { delay: 0.40, dur: 1.70, startX: 0.858, startY: 0.430, endX: 0.854, endY: 0.585, rRatio: 0.013 }
+          ];
+          for (let p = 0; p < puffs.length; p++) {
+            const pf = puffs[p];
+            const pt = (t - 8.45 - pf.delay) / pf.dur;
+            if (pt > 0 && pt < 1) {
+              const drift = heroEaseInOutCubic(pt);
+              const pop = Math.sin(pt * Math.PI);
+              const px = (pf.startX + (pf.endX - pf.startX) * drift) * w;
+              const py = (pf.startY + (pf.endY - pf.startY) * drift) * h;
+              const pr = pf.rRatio * minDim * Math.pow(pop, 0.55);
+              if (pr > 0.8) {
+                ctx.beginPath();
+                ctx.arc(px, py, pr, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+        }
+      }
+
       ctx.restore();
     }
   }
@@ -1293,7 +1563,7 @@
 
     if (isReducedMotionEnabled()) {
       welcomeFlowPointer.weight = 0;
-      drawWelcomeFlowFrame(2.6);
+      drawWelcomeFlowFrame(3.8);
       return;
     }
 
@@ -1361,6 +1631,7 @@
 
   function renderDashboard() {
     startHeroLogoLoop();
+    setMascot('dash-mascot-slot', 'idle', true);
 
     const nextLesson = L.getResumeLesson(state) || L.getLessonById(L.getNextLessonId(state));
     const nextId = nextLesson.id;
@@ -1409,16 +1680,440 @@
       })
       .join('');
 
-    // Daily Challenge Preview
-    const nextChallenge =
-      L.CHALLENGES.find((c) => !(state.completedChallenges || []).includes(c.id)) || L.CHALLENGES[0];
-    document.getElementById('daily-challenge-diff').textContent = nextChallenge.difficulty;
-    document.getElementById('daily-challenge-title').textContent = nextChallenge.topic + ' Challenge';
-    document.getElementById('daily-challenge-code').innerHTML = L.highlightPython(nextChallenge.code);
-    document.getElementById('daily-challenge-prompt').textContent = nextChallenge.prompt;
-    document.getElementById('dash-daily-challenge-btn').onclick = () => navigateTo('practice');
+    // Interactive Rotating Daily Challenge (4 daily print-output questions)
+    renderDailyChallengeWidget({ animate: !dailyChallengeState.isInputFocused });
 
     renderDashboardIntelligenceCard();
+  }
+
+  const DAILY_CHALLENGE_ROTATE_MS = 7000;
+  const dailyChallengeState = {
+    dateKey: '',
+    pool: [],
+    activeIdx: 0,
+    rotationTimerId: null,
+    typingTimerId: null,
+    isTyping: false,
+    isInputFocused: false,
+    drafts: Object.create(null),
+    feedback: Object.create(null),
+    startTimes: Object.create(null),
+    attempts: Object.create(null),
+    listenersBound: false
+  };
+
+  function isDashboardViewVisible() {
+    const viewEl = document.getElementById('view-dashboard');
+    const welcomeEl = document.getElementById('welcome-screen');
+    const viewVisible = Boolean(viewEl && !viewEl.classList.contains('hidden'));
+    const welcomeHidden = !welcomeEl || welcomeEl.classList.contains('hidden');
+    return viewVisible && welcomeHidden;
+  }
+
+  function stopDailyChallengeTimers() {
+    clearTimeout(dailyChallengeState.rotationTimerId);
+    clearTimeout(dailyChallengeState.typingTimerId);
+    dailyChallengeState.rotationTimerId = null;
+    dailyChallengeState.typingTimerId = null;
+    dailyChallengeState.isTyping = false;
+  }
+
+  function syncDailyChallengePool() {
+    const today = L.todayIsoDate();
+    if (dailyChallengeState.dateKey !== today || !dailyChallengeState.pool.length) {
+      dailyChallengeState.dateKey = today;
+      dailyChallengeState.pool = L.getDailyChallengePool(today, 4);
+      dailyChallengeState.activeIdx = 0;
+    }
+    if (!dailyChallengeState.pool.length) {
+      dailyChallengeState.pool = L.CHALLENGES.slice(0, 4);
+    }
+  }
+
+  function getActiveDailyChallenge() {
+    syncDailyChallengePool();
+    return dailyChallengeState.pool[dailyChallengeState.activeIdx] || dailyChallengeState.pool[0];
+  }
+
+  function shouldPauseDailyRotation() {
+    if (!isDashboardViewVisible() || document.hidden) return true;
+    if (dailyChallengeState.isInputFocused) return true;
+    const ch = getActiveDailyChallenge();
+    if (!ch) return false;
+    const draft = String(dailyChallengeState.drafts[ch.id] || '').trim();
+    if (draft.length > 0) return true;
+    if (dailyChallengeState.feedback[ch.id]) return true;
+    return false;
+  }
+
+  function updateDailyStatusLabel() {
+    const statusEl = document.getElementById('daily-challenge-status-text');
+    if (!statusEl) return;
+    const ch = getActiveDailyChallenge();
+    const hasDraft = Boolean(ch && String(dailyChallengeState.drafts[ch.id] || '').trim());
+    const hasFeedback = Boolean(ch && dailyChallengeState.feedback[ch.id]);
+
+    if (dailyChallengeState.isInputFocused || hasDraft) {
+      statusEl.textContent = 'Paused while typing · press Enter or Check';
+    } else if (hasFeedback) {
+      statusEl.textContent = 'Paused on result · click Next Question or a slot';
+    } else {
+      statusEl.textContent = 'Rotates every 7s · pauses when you focus input';
+    }
+  }
+
+  function finishDailyTypewriterImmediately() {
+    clearTimeout(dailyChallengeState.typingTimerId);
+    dailyChallengeState.typingTimerId = null;
+    dailyChallengeState.isTyping = false;
+
+    const ch = getActiveDailyChallenge();
+    const promptEl = document.getElementById('daily-challenge-prompt');
+    const codeEl = document.getElementById('daily-challenge-code');
+    const cursorEl = document.getElementById('daily-challenge-cursor');
+
+    if (promptEl) promptEl.textContent = 'What will this code print?';
+    if (codeEl && ch) codeEl.innerHTML = L.highlightPython(ch.code);
+    if (cursorEl) cursorEl.classList.add('is-done');
+  }
+
+  function scheduleDailyChallengeRotation() {
+    clearTimeout(dailyChallengeState.rotationTimerId);
+    dailyChallengeState.rotationTimerId = null;
+    updateDailyStatusLabel();
+
+    if (shouldPauseDailyRotation() || dailyChallengeState.isTyping) return;
+
+    dailyChallengeState.rotationTimerId = setTimeout(() => {
+      if (shouldPauseDailyRotation()) return;
+      const total = dailyChallengeState.pool.length || 1;
+      switchDailyChallenge((dailyChallengeState.activeIdx + 1) % total, true);
+    }, DAILY_CHALLENGE_ROTATE_MS);
+  }
+
+  function startDailyTypewriter(challenge) {
+    clearTimeout(dailyChallengeState.typingTimerId);
+    clearTimeout(dailyChallengeState.rotationTimerId);
+    dailyChallengeState.typingTimerId = null;
+    dailyChallengeState.rotationTimerId = null;
+
+    const promptEl = document.getElementById('daily-challenge-prompt');
+    const codeEl = document.getElementById('daily-challenge-code');
+    const cursorEl = document.getElementById('daily-challenge-cursor');
+    if (!promptEl || !codeEl || !challenge) return;
+
+    if (isReducedMotionEnabled() || dailyChallengeState.isInputFocused) {
+      finishDailyTypewriterImmediately();
+      scheduleDailyChallengeRotation();
+      return;
+    }
+
+    const promptText = 'What will this code print?';
+    const codeText = String(challenge.code || '');
+    let promptIdx = 0;
+    let codeIdx = 0;
+
+    dailyChallengeState.isTyping = true;
+    promptEl.textContent = '';
+    codeEl.textContent = '';
+    if (cursorEl) cursorEl.classList.remove('is-done');
+
+    const stepTypewriter = () => {
+      if (!isDashboardViewVisible()) {
+        stopDailyChallengeTimers();
+        return;
+      }
+
+      if (promptIdx < promptText.length) {
+        promptIdx = Math.min(promptText.length, promptIdx + 2);
+        promptEl.textContent = promptText.slice(0, promptIdx);
+        dailyChallengeState.typingTimerId = setTimeout(stepTypewriter, 18);
+        return;
+      }
+
+      if (codeIdx < codeText.length) {
+        let step = 1;
+        // Fast-forward through indentation spaces so robotic typing snaps cleanly at line starts
+        if (codeText[codeIdx] === ' ' && codeText[codeIdx + 1] === ' ') {
+          while (codeIdx + step < codeText.length && codeText[codeIdx + step] === ' ') {
+            step += 1;
+          }
+        }
+        codeIdx = Math.min(codeText.length, codeIdx + step);
+        codeEl.textContent = codeText.slice(0, codeIdx);
+        const lastChar = codeText[codeIdx - 1];
+        const delay = lastChar === '\n' ? 42 : step > 1 ? 10 : 18;
+        dailyChallengeState.typingTimerId = setTimeout(stepTypewriter, delay);
+        return;
+      }
+
+      dailyChallengeState.isTyping = false;
+      codeEl.innerHTML = L.highlightPython(codeText);
+      if (cursorEl) cursorEl.classList.add('is-done');
+      scheduleDailyChallengeRotation();
+    };
+
+    stepTypewriter();
+  }
+
+  function renderDailySlotButtons() {
+    const slotsEl = document.getElementById('daily-challenge-slots');
+    if (!slotsEl) return;
+    const solvedSet = new Set(state.completedChallenges || []);
+    slotsEl.innerHTML = dailyChallengeState.pool
+      .map((item, idx) => {
+        const isActive = idx === dailyChallengeState.activeIdx;
+        const isSolved = solvedSet.has(item.id);
+        return `
+          <button
+            type="button"
+            class="daily-slot-btn ${isActive ? 'active' : ''} ${isSolved ? 'solved' : ''}"
+            data-daily-slot="${idx}"
+            role="tab"
+            aria-selected="${isActive ? 'true' : 'false'}"
+            title="Daily Challenge ${idx + 1}: ${L.escapeHtml(item.topic)} (${L.escapeHtml(item.difficulty)})${isSolved ? ' — Solved' : ''}"
+          >
+            ${isSolved ? '✓' : idx + 1}
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  function renderDailyFeedbackBanner(challenge) {
+    const fbEl = document.getElementById('daily-challenge-feedback');
+    if (!fbEl || !challenge) return;
+    const fb = dailyChallengeState.feedback[challenge.id];
+    if (!fb) {
+      fbEl.className = 'feedback-banner hidden';
+      fbEl.innerHTML = '';
+      return;
+    }
+    fbEl.className = `feedback-banner ${fb.kind === 'correct' ? 'banner-correct' : fb.kind === 'hint' ? 'banner-hint' : 'banner-wrong'}`;
+    fbEl.innerHTML = fb.html;
+  }
+
+  function switchDailyChallenge(nextIdx, animate = true) {
+    syncDailyChallengePool();
+    const total = dailyChallengeState.pool.length;
+    if (!total) return;
+
+    dailyChallengeState.activeIdx = ((nextIdx % total) + total) % total;
+    const ch = getActiveDailyChallenge();
+    if (!dailyChallengeState.startTimes[ch.id]) {
+      dailyChallengeState.startTimes[ch.id] = Date.now();
+    }
+
+    const diffEl = document.getElementById('daily-challenge-diff');
+    const topicEl = document.getElementById('daily-challenge-topic');
+    const idxEl = document.getElementById('daily-challenge-index');
+    const xpEl = document.getElementById('daily-challenge-xp');
+    const inputEl = document.getElementById('daily-challenge-input');
+
+    const isSolved = (state.completedChallenges || []).includes(ch.id);
+    if (diffEl) diffEl.textContent = ch.difficulty;
+    if (topicEl) topicEl.textContent = ch.topic;
+    if (idxEl) idxEl.textContent = `${dailyChallengeState.activeIdx + 1} / ${total}`;
+    if (xpEl) xpEl.textContent = isSolved ? '✓ Solved' : `+${ch.xp} XP`;
+
+    if (inputEl && document.activeElement !== inputEl) {
+      inputEl.value = dailyChallengeState.drafts[ch.id] || '';
+    }
+
+    renderDailySlotButtons();
+    renderDailyFeedbackBanner(ch);
+    updateDailyStatusLabel();
+
+    if (animate) {
+      startDailyTypewriter(ch);
+    } else {
+      finishDailyTypewriterImmediately();
+      scheduleDailyChallengeRotation();
+    }
+  }
+
+  function bindDailyChallengeEvents() {
+    if (dailyChallengeState.listenersBound) return;
+    dailyChallengeState.listenersBound = true;
+
+    const formEl = document.getElementById('daily-challenge-form');
+    const inputEl = document.getElementById('daily-challenge-input');
+    const slotsEl = document.getElementById('daily-challenge-slots');
+    const nextBtn = document.getElementById('daily-challenge-next-btn');
+    const allBtn = document.getElementById('dash-daily-challenge-btn');
+
+    if (inputEl) {
+      inputEl.addEventListener('focus', () => {
+        dailyChallengeState.isInputFocused = true;
+        clearTimeout(dailyChallengeState.rotationTimerId);
+        dailyChallengeState.rotationTimerId = null;
+        if (dailyChallengeState.isTyping) {
+          finishDailyTypewriterImmediately();
+        }
+        updateDailyStatusLabel();
+      });
+
+      inputEl.addEventListener('input', () => {
+        const ch = getActiveDailyChallenge();
+        if (!ch) return;
+        dailyChallengeState.drafts[ch.id] = inputEl.value;
+        const existingFb = dailyChallengeState.feedback[ch.id];
+        if (existingFb && existingFb.kind !== 'correct') {
+          delete dailyChallengeState.feedback[ch.id];
+          renderDailyFeedbackBanner(ch);
+        }
+        clearTimeout(dailyChallengeState.rotationTimerId);
+        dailyChallengeState.rotationTimerId = null;
+        updateDailyStatusLabel();
+      });
+
+      inputEl.addEventListener('blur', () => {
+        dailyChallengeState.isInputFocused = false;
+        updateDailyStatusLabel();
+        scheduleDailyChallengeRotation();
+      });
+    }
+
+    if (formEl) {
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ch = getActiveDailyChallenge();
+        if (!ch) return;
+
+        if (dailyChallengeState.isTyping) {
+          finishDailyTypewriterImmediately();
+        }
+
+        const rawVal = inputEl ? inputEl.value : dailyChallengeState.drafts[ch.id] || '';
+        dailyChallengeState.drafts[ch.id] = rawVal;
+        const evalRes = L.evaluateChallengeTextAnswer(ch, rawVal);
+
+        if (evalRes.isEmpty) {
+          dailyChallengeState.feedback[ch.id] = {
+            kind: 'hint',
+            html: '<strong>Enter an output:</strong> <p>Type what <code>print()</code> outputs, then click Check.</p>'
+          };
+          renderDailyFeedbackBanner(ch);
+          updateDailyStatusLabel();
+          inputEl?.focus();
+          return;
+        }
+
+        const attempts = (dailyChallengeState.attempts[ch.id] || 0) + 1;
+        dailyChallengeState.attempts[ch.id] = attempts;
+        const startedAt = dailyChallengeState.startTimes[ch.id] || Date.now();
+        const elapsed = Math.max(1000, Date.now() - startedAt);
+        const conceptId = L.getConceptIdForChallenge(ch.id);
+        const diffTier =
+          ch.difficulty === 'Hard' ? 'Advanced' : ch.difficulty === 'Medium' ? 'Intermediate' : 'Easy';
+
+        if (evalRes.isCorrect) {
+          const res = L.solveChallenge(state, ch.id, ch.xp, true);
+          const tel = L.recordLearningAttempt(res.state, {
+            conceptId,
+            subtopic: ch.topic,
+            itemId: ch.id,
+            source: 'daily_challenge',
+            prompt: ch.prompt,
+            isCorrect: true,
+            attemptsUsed: attempts,
+            timeSpentMs: elapsed,
+            difficulty: diffTier,
+            userAnswer: rawVal.trim(),
+            expectedAnswer: evalRes.expectedDisplay
+          });
+          commitState(tel.state);
+          playTone('correct');
+          showFloatingXp(res.xpEarned);
+
+          dailyChallengeState.feedback[ch.id] = {
+            kind: 'correct',
+            html: `<div class="challenge-celebrate-row"><span class="mini-goggles-python" aria-hidden="true">${createMascotSvg('celebrate', false, true)}</span><div><strong>✓ Correct! (+${res.xpEarned} XP)</strong> <p>${L.escapeHtml(ch.explanation)}</p></div></div>`
+          };
+          if (res.leveledUp || tel.crossedMastered) launchConfetti();
+          if (tel.crossedMastered) {
+            showToast(`Mastered ${tel.nextAnalysis.title}!`);
+          }
+        } else {
+          const res = L.solveChallenge(state, ch.id, ch.xp, false);
+          const tel = L.recordLearningAttempt(res.state, {
+            conceptId,
+            subtopic: ch.topic,
+            itemId: ch.id,
+            source: 'daily_challenge',
+            prompt: ch.prompt,
+            isCorrect: false,
+            attemptsUsed: attempts,
+            timeSpentMs: elapsed,
+            difficulty: diffTier,
+            misconception: `${conceptId}_challenge_miss`,
+            userAnswer: rawVal.trim(),
+            expectedAnswer: evalRes.expectedDisplay
+          });
+          commitState(tel.state);
+          playTone('wrong');
+
+          dailyChallengeState.feedback[ch.id] = {
+            kind: 'wrong',
+            html: '<strong>✕ Not quite.</strong> <p>Trace each line carefully and check the exact output printed.</p>'
+          };
+        }
+
+        const xpEl = document.getElementById('daily-challenge-xp');
+        if (xpEl) {
+          const solvedNow = (state.completedChallenges || []).includes(ch.id);
+          xpEl.textContent = solvedNow ? '✓ Solved' : `+${ch.xp} XP`;
+        }
+        renderDailySlotButtons();
+        renderDailyFeedbackBanner(ch);
+        updateDailyStatusLabel();
+        clearTimeout(dailyChallengeState.rotationTimerId);
+        dailyChallengeState.rotationTimerId = null;
+      });
+    }
+
+    if (slotsEl) {
+      slotsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-daily-slot]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-daily-slot'));
+        if (!Number.isFinite(idx)) return;
+        playTone('click');
+        switchDailyChallenge(idx, true);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const cur = getActiveDailyChallenge();
+        if (cur && dailyChallengeState.feedback[cur.id]?.kind !== 'correct') {
+          delete dailyChallengeState.feedback[cur.id];
+        }
+        playTone('click');
+        const total = dailyChallengeState.pool.length || 1;
+        switchDailyChallenge((dailyChallengeState.activeIdx + 1) % total, true);
+      });
+    }
+
+    if (allBtn) {
+      allBtn.addEventListener('click', () => navigateTo('practice'));
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearTimeout(dailyChallengeState.rotationTimerId);
+        dailyChallengeState.rotationTimerId = null;
+      } else if (isDashboardViewVisible()) {
+        scheduleDailyChallengeRotation();
+      }
+    });
+  }
+
+  function renderDailyChallengeWidget(options = {}) {
+    bindDailyChallengeEvents();
+    syncDailyChallengePool();
+    const shouldAnimate = options.animate !== false && !dailyChallengeState.isInputFocused;
+    switchDailyChallenge(dailyChallengeState.activeIdx, shouldAnimate);
   }
 
   function renderDashboardIntelligenceCard() {
@@ -1506,7 +2201,9 @@
     const completedSet = new Set(state.completedLessons || []);
     const nextLessonId = L.getNextLessonId(state);
 
-    container.innerHTML = L.MODULES.map((mod) => {
+    container.innerHTML = L.MODULES.map((mod, modIdx) => {
+      const themeIdx = modIdx % MAP_MODULE_SCENES.length;
+      const scene = MAP_MODULE_SCENES[themeIdx] || MAP_MODULE_SCENES[0];
       const prog = L.getModuleProgress(state, mod.id);
 
       const nodesHtml = mod.lessons
@@ -1563,16 +2260,18 @@
         .join('');
 
       return `
-        <div class="island-module-zone">
+        <div class="island-module-zone" data-mod-theme="${themeIdx}" data-bg-pos-y="${scene.bgPosY}">
           <img
-            src="src/assets/images/learning_map_islands_1795673318058.jpg"
+            src="${scene.bgImage}"
             alt=""
             class="island-zone-bg-art"
+            style="object-position: 50% ${Math.round(scene.bgPosY * 100)}%"
             aria-hidden="true"
             referrerPolicy="no-referrer"
             onerror="this.style.display='none'"
           />
           <div class="island-zone-scrim" aria-hidden="true"></div>
+          <canvas class="island-waterfall-canvas" aria-hidden="true"></canvas>
 
           <div class="island-zone-header">
             <div class="island-zone-title">
@@ -1613,6 +2312,525 @@
         navigateTo('simulators');
       });
     });
+
+    startMapWaterfallLoop();
+  }
+
+  // =========================================================================
+  // LEARNING MAP WATERFALL & SKY CANVAS ANIMATION
+  // =========================================================================
+  let mapWaterfallRafId = null;
+  let mapWaterfallLastTime = 0;
+  let mapWaterfallTime = 0;
+  let mapWaterfallZones = [];
+  let mapWaterfallVisBound = false;
+
+  function buildWaterfallPhysics(wf, wfIdx) {
+    return {
+      ...wf,
+      strandsData: Array.from({ length: wf.strands }, (_, i) => ({
+        u: (i + 0.5) / wf.strands + (((i * 37) % 11) - 5) * 0.008,
+        speed: 0.72 + ((i * 19 + wfIdx * 7) % 9) * 0.085,
+        offset: ((i * 0.31 + wfIdx * 0.17) % 1),
+        len: 0.15 + ((i * 13) % 7) * 0.028,
+        widthFactor: 0.068 + ((i * 23) % 5) * 0.02,
+        alpha: 0.3 + ((i * 17) % 6) * 0.065,
+        wobbleFreq: 2.2 + (i % 4) * 0.65,
+        isBright: i % 3 === 0
+      })),
+      droplets: Array.from({ length: Math.max(6, Math.round(wf.strands * 0.6)) }, (_, i) => ({
+        u: ((i * 29 + wfIdx * 11) % 100) / 100,
+        speed: 0.88 + ((i * 17) % 7) * 0.11,
+        offset: ((i * 0.43 + wfIdx * 0.21) % 1),
+        radius: 1.05 + (i % 3) * 0.6,
+        alpha: 0.45 + (i % 4) * 0.11
+      })),
+      mistPuffs: Array.from({ length: 7 }, (_, i) => ({
+        u: (i - 3) * 0.36,
+        phase: i * 0.143,
+        speed: 0.22 + (i % 3) * 0.05,
+        scale: 0.85 + (i % 4) * 0.22
+      }))
+    };
+  }
+
+  const MAP_DRIFT_CLOUDS = [
+    { nx: 0.14, ny: 0.14, rx: 0.12, ry: 0.038, speed: 0.008, alpha: 0.16 },
+    { nx: 0.86, ny: 0.22, rx: 0.14, ry: 0.042, speed: 0.006, alpha: 0.14 },
+    { nx: 0.09, ny: 0.54, rx: 0.11, ry: 0.036, speed: 0.009, alpha: 0.15 },
+    { nx: 0.90, ny: 0.62, rx: 0.15, ry: 0.045, speed: 0.007, alpha: 0.16 }
+  ];
+
+  const MAP_MODULE_SCENES = [
+    {
+      // Module 08: Floating Castle Islands & Morning Cascades
+      bgImage: 'src/assets/images/learning_map_islands_1795673318058.jpg',
+      natW: 896,
+      natH: 1200,
+      bgPosY: 0.48,
+      lightRibbons: ['147, 197, 253', '167, 243, 208', '255, 255, 255'],
+      darkRibbons: ['56, 189, 248', '45, 212, 191', '148, 163, 184'],
+      waveSpeed: 0.32,
+      waveTilt: -0.04,
+      moteColorLight: '255, 255, 255',
+      moteColorDark: '186, 230, 253',
+      waterfalls: [
+        { id: 'upperCastle', x: 0.601, topY: 0.270, bottomY: 0.362, width: 0.030, landing: 'pond', strands: 12 },
+        { id: 'rightCliff',  x: 0.770, topY: 0.410, bottomY: 0.678, width: 0.044, landing: 'cloud', strands: 20 },
+        { id: 'leftCliff',   x: 0.258, topY: 0.512, bottomY: 0.688, width: 0.050, landing: 'cloud', strands: 20 },
+        { id: 'lowerForest', x: 0.222, topY: 0.718, bottomY: 0.772, width: 0.026, landing: 'pond', strands: 10 },
+        { id: 'bottomLeft',  x: 0.148, topY: 0.836, bottomY: 0.990, width: 0.036, landing: 'cloud', strands: 15 },
+        { id: 'bottomRight', x: 0.854, topY: 0.856, bottomY: 0.995, width: 0.034, landing: 'cloud', strands: 14 }
+      ].map(buildWaterfallPhysics),
+      riverStreams: [
+        [[0.615, 0.362], [0.675, 0.378], [0.728, 0.390], [0.770, 0.408]],
+        [[0.372, 0.456], [0.328, 0.474], [0.285, 0.492], [0.258, 0.510]],
+        [[0.222, 0.774], [0.188, 0.795], [0.168, 0.816], [0.148, 0.834]]
+      ]
+    },
+    {
+      // Module 09: Soft Painterly Aqua Terraces & Twin Cliff Waterfalls (3:4)
+      bgImage: 'src/assets/images/map_aqua_terraces_waterfall_1795778723565.jpg',
+      natW: 896,
+      natH: 1200,
+      bgPosY: 0.54,
+      lightRibbons: ['153, 246, 228', '165, 180, 252', '224, 242, 254'],
+      darkRibbons: ['45, 212, 191', '129, 140, 248', '56, 189, 248'],
+      waveSpeed: 0.38,
+      waveTilt: 0.04,
+      moteColorLight: '240, 253, 250',
+      moteColorDark: '165, 243, 252',
+      waterfalls: [
+        { id: 'terraceLeft',  x: 0.291, topY: 0.483, bottomY: 0.818, width: 0.064, landing: 'cloud', strands: 22 },
+        { id: 'terraceRight', x: 0.739, topY: 0.435, bottomY: 0.822, width: 0.070, landing: 'cloud', strands: 22 }
+      ].map(buildWaterfallPhysics),
+      riverStreams: [
+        [[0.185, 0.445], [0.225, 0.455], [0.262, 0.468], [0.291, 0.483]],
+        [[0.825, 0.402], [0.792, 0.412], [0.762, 0.424], [0.739, 0.435]]
+      ]
+    },
+    {
+      // Module 10: Twilight Shrines & Stepped Lagoon Falls
+      bgImage: 'src/assets/images/map_twilight_falls_valley_1795777320702.jpg',
+      natW: 896,
+      natH: 1200,
+      bgPosY: 0.56,
+      lightRibbons: ['196, 181, 253', '245, 208, 254', '224, 231, 255'],
+      darkRibbons: ['167, 139, 250', '192, 132, 252', '129, 140, 248'],
+      waveSpeed: 0.28,
+      waveTilt: -0.03,
+      moteColorLight: '250, 245, 255',
+      moteColorDark: '216, 180, 254',
+      waterfalls: [
+        { id: 'shrineMain',     x: 0.722, topY: 0.385, bottomY: 0.842, width: 0.082, landing: 'cloud', strands: 24 },
+        { id: 'steppedUpper',   x: 0.145, topY: 0.618, bottomY: 0.738, width: 0.070, landing: 'pond', strands: 16 },
+        { id: 'steppedLower',   x: 0.264, topY: 0.744, bottomY: 0.858, width: 0.082, landing: 'pond', strands: 18 }
+      ].map(buildWaterfallPhysics),
+      riverStreams: [
+        [[0.785, 0.352], [0.758, 0.364], [0.738, 0.376], [0.722, 0.385]],
+        [[0.035, 0.608], [0.075, 0.612], [0.112, 0.615], [0.145, 0.618]],
+        [[0.155, 0.738], [0.195, 0.740], [0.232, 0.742], [0.264, 0.744]]
+      ]
+    }
+  ];
+
+  function isMapViewVisible() {
+    const viewEl = document.getElementById('view-map');
+    const welcomeEl = document.getElementById('welcome-screen');
+    const viewVisible = Boolean(viewEl && !viewEl.classList.contains('hidden'));
+    const welcomeHidden = !welcomeEl || welcomeEl.classList.contains('hidden');
+    return viewVisible && welcomeHidden;
+  }
+
+  function stopMapWaterfallLoop() {
+    if (mapWaterfallRafId !== null) {
+      cancelAnimationFrame(mapWaterfallRafId);
+      mapWaterfallRafId = null;
+    }
+  }
+
+  function getCoverTransform(zoneW, zoneH, imgEl, posY = 0.5, fallbackW = 896, fallbackH = 1200) {
+    const natW = (imgEl && imgEl.naturalWidth) || fallbackW;
+    const natH = (imgEl && imgEl.naturalHeight) || fallbackH;
+    const imgAspect = natW / natH;
+    const zoneAspect = zoneW / Math.max(1, zoneH);
+    let drawW;
+    let drawH;
+    if (zoneAspect > imgAspect) {
+      drawW = zoneW;
+      drawH = zoneW / imgAspect;
+    } else {
+      drawH = zoneH;
+      drawW = zoneH * imgAspect;
+    }
+    return {
+      drawW,
+      drawH,
+      offsetX: (zoneW - drawW) / 2,
+      offsetY: (zoneH - drawH) * posY
+    };
+  }
+
+  function resizeWaterfallZoneCanvas(entry) {
+    const { zone, canvas, img, bgPosY, modTheme } = entry;
+    const scene = MAP_MODULE_SCENES[modTheme % MAP_MODULE_SCENES.length];
+    const rect = zone.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (entry.w !== w || entry.h !== h || entry.dpr !== dpr) {
+      entry.w = w;
+      entry.h = h;
+      entry.dpr = dpr;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    entry.cover = getCoverTransform(w, h, img, bgPosY, scene.natW || 896, scene.natH || 1200);
+  }
+
+  function drawZoneWaterfallFrame(entry, t, modulePhaseOffset) {
+    resizeWaterfallZoneCanvas(entry);
+    const { canvas, w, h, dpr, cover, modTheme } = entry;
+    if (!w || !h || !cover) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const scene = MAP_MODULE_SCENES[modTheme % MAP_MODULE_SCENES.length];
+    const atmos = scene;
+    const time = t + modulePhaseOffset;
+    const { drawW, drawH, offsetX, offsetY } = cover;
+    const mapX = (nx) => offsetX + nx * drawW;
+    const mapY = (ny) => offsetY + ny * drawH;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // 0. Low-contrast flowing atmospheric silk ribbons unique to this module (feathered cleanly at seams)
+    const ribbonPalette = isDark ? atmos.darkRibbons : atmos.lightRibbons;
+    for (let r = 0; r < 6; r++) {
+      const yRatio = 0.14 + (r / 5) * 0.72;
+      const seamFade = Math.sin(yRatio * Math.PI);
+      const baseAlpha = (isDark ? 0.095 : 0.14) * seamFade;
+      const rgb = ribbonPalette[r % ribbonPalette.length];
+      const baseY = h * yRatio;
+      const amp = 14 + (r % 3) * 6;
+      const bandThick = 28 + (r % 2) * 14;
+      const phase = time * atmos.waveSpeed + r * 1.15;
+
+      const rGrad = ctx.createLinearGradient(0, baseY - bandThick, w, baseY + bandThick);
+      rGrad.addColorStop(0, `rgba(${rgb}, 0)`);
+      rGrad.addColorStop(0.25, `rgba(${rgb}, ${baseAlpha.toFixed(3)})`);
+      rGrad.addColorStop(0.55, `rgba(${rgb}, ${(baseAlpha * 1.25).toFixed(3)})`);
+      rGrad.addColorStop(0.85, `rgba(${rgb}, ${(baseAlpha * 0.85).toFixed(3)})`);
+      rGrad.addColorStop(1, `rgba(${rgb}, 0)`);
+
+      ctx.save();
+      ctx.beginPath();
+      const segs = 28;
+      for (let s = 0; s <= segs; s++) {
+        const u = s / segs;
+        const px = u * w;
+        const wave =
+          Math.sin(u * Math.PI * 2.2 + phase) * amp +
+          Math.cos(u * Math.PI * 3.8 - phase * 0.7) * (amp * 0.4) +
+          (u - 0.5) * h * atmos.waveTilt;
+        const py = baseY + wave;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = rGrad;
+      ctx.lineWidth = bandThick;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 0b. Soft drifting atmospheric light motes bridging across each module gently
+    const moteRgb = isDark ? atmos.moteColorDark : atmos.moteColorLight;
+    for (let m = 0; m < 10; m++) {
+      const mx = ((0.08 + m * 0.093 + time * (0.012 + (m % 3) * 0.004)) % 1.08 - 0.04) * w;
+      const myRatio = ((0.12 + m * 0.17 + time * (0.018 + (m % 4) * 0.005)) % 0.84) + 0.08;
+      const my = myRatio * h;
+      const seamFade = Math.sin(myRatio * Math.PI);
+      const mr = 2.2 + (m % 3) * 1.2;
+      const mAlpha = (isDark ? 0.24 : 0.36) * seamFade;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${moteRgb}, ${mAlpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    // 1. Subtle drifting sky clouds behind islands (softly masked away from top/bottom module seams)
+    for (let c = 0; c < MAP_DRIFT_CLOUDS.length; c++) {
+      const cloud = MAP_DRIFT_CLOUDS[c];
+      const wrappedX = ((cloud.nx + time * cloud.speed) % 1.24) - 0.12;
+      const cx = mapX(wrappedX);
+      const cy = mapY(cloud.ny);
+      const rx = cloud.rx * drawW;
+      const ry = cloud.ry * drawH;
+      if (cy + ry < 0 || cy - ry > h) continue;
+
+      const vRatio = Math.min(1, Math.max(0, cy / Math.max(1, h)));
+      const seamFade = Math.sin(vRatio * Math.PI);
+      const cAlpha = (isDark ? cloud.alpha * 0.36 : cloud.alpha * 0.72) * seamFade;
+      if (cAlpha <= 0.005) continue;
+
+      const cloudGrad = ctx.createRadialGradient(cx, cy, rx * 0.12, cx, cy, rx);
+      cloudGrad.addColorStop(0, `rgba(255, 255, 255, ${cAlpha.toFixed(3)})`);
+      cloudGrad.addColorStop(0.65, `rgba(224, 242, 254, ${(cAlpha * 0.45).toFixed(3)})`);
+      cloudGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = cloudGrad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. Flowing river surface ripples leading into this scene's cliff waterfalls
+    const streams = scene.riverStreams || [];
+    for (let s = 0; s < streams.length; s++) {
+      const pts = streams[s];
+      for (let k = 0; k < 4; k++) {
+        const u = (time * 0.28 + k * 0.25 + s * 0.13) % 1;
+        const segFloat = u * (pts.length - 1);
+        const segIdx = Math.min(pts.length - 2, Math.floor(segFloat));
+        const localT = segFloat - segIdx;
+        const p0 = pts[segIdx];
+        const p1 = pts[segIdx + 1];
+        const rx = mapX(p0[0] + (p1[0] - p0[0]) * localT);
+        const ry = mapY(p0[1] + (p1[1] - p0[1]) * localT);
+        if (ry < -20 || ry > h + 20) continue;
+
+        const fade = Math.sin(u * Math.PI);
+        const angle = Math.atan2(mapY(p1[1]) - mapY(p0[1]), mapX(p1[0]) - mapX(p0[0]));
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(-drawW * 0.014, 0);
+        ctx.quadraticCurveTo(0, -2.5, drawW * 0.014, 0);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.55 * fade).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3. Multi-layered cascading waterfalls aligned to this module's artwork
+    const waterfalls = scene.waterfalls || [];
+    for (let wIdx = 0; wIdx < waterfalls.length; wIdx++) {
+      const wf = waterfalls[wIdx];
+      const cx = mapX(wf.x);
+      const topY = mapY(wf.topY);
+      const bottomY = mapY(wf.bottomY);
+      const fallW = wf.width * drawW;
+      const fallH = Math.max(12, bottomY - topY);
+
+      if (bottomY < -40 || topY > h + 40) continue;
+
+      // 3a. Translucent shimmering water column veil
+      const veilGrad = ctx.createLinearGradient(cx, topY, cx, bottomY);
+      if (isDark) {
+        veilGrad.addColorStop(0, 'rgba(125, 211, 252, 0.30)');
+        veilGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.22)');
+        veilGrad.addColorStop(1, 'rgba(224, 242, 254, 0.06)');
+      } else {
+        veilGrad.addColorStop(0, 'rgba(224, 242, 254, 0.34)');
+        veilGrad.addColorStop(0.6, 'rgba(125, 211, 252, 0.24)');
+        veilGrad.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
+      }
+      ctx.save();
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(cx - fallW * 0.5, topY, fallW, fallH, fallW * 0.35);
+      } else {
+        ctx.rect(cx - fallW * 0.5, topY, fallW, fallH);
+      }
+      ctx.fillStyle = veilGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // 3b. Continuous falling water strands (clipped to waterfall column)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cx - fallW * 0.62, topY - 2, fallW * 1.24, fallH + 8);
+      ctx.clip();
+
+      for (let i = 0; i < wf.strandsData.length; i++) {
+        const st = wf.strandsData[i];
+        const progress = (time * st.speed + st.offset) % 1;
+        const strandLen = fallH * st.len;
+        const yStart = topY - strandLen * 0.5 + progress * (fallH + strandLen);
+        const yEnd = yStart + strandLen;
+        const sway = Math.sin(time * st.wobbleFreq + i * 1.4) * Math.max(1.2, fallW * 0.045);
+        const sx = cx + (st.u - 0.5) * fallW * 0.92 + sway;
+
+        const sGrad = ctx.createLinearGradient(sx, yStart, sx, yEnd);
+        const peakAlpha = st.isBright ? Math.min(0.88, st.alpha * 1.35) : st.alpha;
+        const rgb = st.isBright ? '255, 255, 255' : '186, 230, 253';
+        sGrad.addColorStop(0, `rgba(${rgb}, 0)`);
+        sGrad.addColorStop(0.35, `rgba(${rgb}, ${peakAlpha.toFixed(3)})`);
+        sGrad.addColorStop(0.75, `rgba(${rgb}, ${(peakAlpha * 0.82).toFixed(3)})`);
+        sGrad.addColorStop(1, `rgba(${rgb}, 0)`);
+
+        ctx.beginPath();
+        ctx.moveTo(sx, yStart);
+        ctx.quadraticCurveTo(sx + sway * 0.45, (yStart + yEnd) * 0.5, sx, yEnd);
+        ctx.strokeStyle = sGrad;
+        ctx.lineWidth = Math.max(1.3, fallW * st.widthFactor);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // 3c. Cascading whitewater droplets & specular glints
+      for (let d = 0; d < wf.droplets.length; d++) {
+        const dr = wf.droplets[d];
+        const p = (time * dr.speed + dr.offset) % 1;
+        const dx = cx + (dr.u - 0.5) * fallW * 0.85 + Math.sin(time * 4 + d) * 1.4;
+        const dy = topY + p * fallH;
+        const fade = Math.sin(p * Math.PI);
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(dr.alpha * fade).toFixed(3)})`;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3d. Boiling white foam crest right at the cliff lip
+      ctx.save();
+      for (let f = 0; f < 5; f++) {
+        const fx = cx + ((f - 2) / 4.2) * fallW * 0.86;
+        const bob = Math.sin(time * 5.2 + f * 1.7 + wIdx) * 1.8;
+        const fr = Math.max(2.6, fallW * (0.16 + (f % 2) * 0.05));
+        ctx.beginPath();
+        ctx.ellipse(fx, topY + 2 + bob, fr * 1.25, fr * 0.72, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3e. Landing effect: Pond Ripples vs. Billowing Waterfall Mist
+      if (wf.landing === 'pond') {
+        for (let r = 0; r < 3; r++) {
+          const rp = (time * 0.65 + r * 0.33 + wIdx * 0.15) % 1;
+          const rx = fallW * (0.42 + rp * 0.95);
+          const ry = Math.max(3, rx * 0.32);
+          const alpha = (1 - rp) * 0.55;
+          ctx.beginPath();
+          ctx.ellipse(cx, bottomY + 2, rx, ry, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        // Subtle splash droplets bouncing above the pool
+        for (let sp = 0; sp < 4; sp++) {
+          const spP = (time * 1.15 + sp * 0.25 + wIdx * 0.2) % 1;
+          const angle = -Math.PI * (0.2 + sp * 0.2);
+          const dist = spP * fallW * 0.68;
+          const sx = cx + Math.cos(angle) * dist * 1.1;
+          const sy = bottomY - Math.sin(spP * Math.PI) * fallW * 0.42;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(0.75 * (1 - spP)).toFixed(3)})`;
+          ctx.fill();
+        }
+      } else {
+        for (let m = 0; m < wf.mistPuffs.length; m++) {
+          const mp = wf.mistPuffs[m];
+          const p = (time * mp.speed + mp.phase) % 1;
+          const mx = cx + mp.u * fallW * (0.7 + p * 0.85);
+          const my = bottomY - p * fallW * 0.55;
+          const mr = fallW * (0.36 + p * 0.55) * mp.scale;
+          const mAlpha = Math.sin(p * Math.PI) * (isDark ? 0.28 : 0.46);
+          const mistGrad = ctx.createRadialGradient(mx, my, mr * 0.1, mx, my, mr);
+          mistGrad.addColorStop(0, `rgba(255, 255, 255, ${mAlpha.toFixed(3)})`);
+          mistGrad.addColorStop(0.6, `rgba(224, 242, 254, ${(mAlpha * 0.5).toFixed(3)})`);
+          mistGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.beginPath();
+          ctx.arc(mx, my, mr, 0, Math.PI * 2);
+          ctx.fillStyle = mistGrad;
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  function startMapWaterfallLoop() {
+    stopMapWaterfallLoop();
+    const zoneEls = Array.from(document.querySelectorAll('#learning-map-world .island-module-zone'));
+    if (!zoneEls.length || !isMapViewVisible()) return;
+
+    mapWaterfallZones = zoneEls.map((zone, idx) => ({
+      zone,
+      idx,
+      modTheme: Number(zone.getAttribute('data-mod-theme') || idx) || 0,
+      bgPosY: Number(zone.getAttribute('data-bg-pos-y') || 0.5) || 0.5,
+      canvas: zone.querySelector('.island-waterfall-canvas'),
+      img: zone.querySelector('.island-zone-bg-art'),
+      w: 0,
+      h: 0,
+      dpr: 1,
+      cover: null
+    })).filter((entry) => entry.canvas);
+
+    mapWaterfallZones.forEach((entry, i) => {
+      if (entry.img && !entry.img.dataset.wfLoadBound) {
+        entry.img.dataset.wfLoadBound = '1';
+        entry.img.addEventListener('load', () => {
+          entry.w = 0;
+          if (isMapViewVisible()) {
+            drawZoneWaterfallFrame(entry, mapWaterfallTime, i * 1.37);
+          }
+        });
+      }
+    });
+
+    if (!mapWaterfallVisBound) {
+      mapWaterfallVisBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopMapWaterfallLoop();
+        } else if (isMapViewVisible()) {
+          startMapWaterfallLoop();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (isMapViewVisible() && isReducedMotionEnabled()) {
+          for (let i = 0; i < mapWaterfallZones.length; i++) {
+            drawZoneWaterfallFrame(mapWaterfallZones[i], 1.2, i * 1.37);
+          }
+        }
+      });
+    }
+
+    if (isReducedMotionEnabled()) {
+      for (let i = 0; i < mapWaterfallZones.length; i++) {
+        drawZoneWaterfallFrame(mapWaterfallZones[i], 1.2, i * 1.37);
+      }
+      return;
+    }
+
+    mapWaterfallLastTime = performance.now();
+    const tick = (now) => {
+      if (!isMapViewVisible() || document.hidden || isReducedMotionEnabled()) {
+        mapWaterfallRafId = null;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - mapWaterfallLastTime) / 1000));
+      mapWaterfallLastTime = now;
+      mapWaterfallTime += dt;
+
+      for (let i = 0; i < mapWaterfallZones.length; i++) {
+        drawZoneWaterfallFrame(mapWaterfallZones[i], mapWaterfallTime, i * 1.37);
+      }
+
+      mapWaterfallRafId = requestAnimationFrame(tick);
+    };
+    mapWaterfallRafId = requestAnimationFrame(tick);
   }
 
   // =========================================================================
@@ -3239,6 +4457,8 @@
     syncWelcomeFormFromState();
     document.getElementById('app-shell').classList.add('hidden');
     document.getElementById('welcome-screen').classList.remove('hidden');
+    stopDailyChallengeTimers();
+    stopMapWaterfallLoop();
     startWelcomeLogoLoop();
   }
 
@@ -4005,9 +5225,12 @@
 
     panel.innerHTML = `
       <div class="diag-header">
-        <div>
-          <div class="card-kicker">Quick Skill Calibration · Question ${intelState.diagIdx + 1} of ${total}</div>
-          <h3>${L.escapeHtml(q.prompt)}</h3>
+        <div class="diag-question-lead">
+          <div id="diag-mascot-slot" class="mascot-container mascot-xs mascot-thinking"></div>
+          <div>
+            <div class="card-kicker">Quick Skill Calibration · Question ${intelState.diagIdx + 1} of ${total}</div>
+            <h3>${L.escapeHtml(q.prompt)}</h3>
+          </div>
         </div>
         <button id="diag-cancel-btn" type="button" class="btn-chip">Exit Check</button>
       </div>
@@ -4033,6 +5256,8 @@
         </button>
       </div>
     `;
+
+    setMascot('diag-mascot-slot', 'thinking', true);
 
     panel.querySelectorAll('[data-diag-opt]').forEach((btn) => {
       btn.addEventListener('click', () => {

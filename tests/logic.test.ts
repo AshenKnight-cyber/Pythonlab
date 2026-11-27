@@ -548,6 +548,26 @@ test('first-time default and fresh states start from 0 XP, 0 completed lessons, 
   assert.equal(afterLesson.state.xp, 50);
 });
 
+test('daily challenge pool selects 4 output-prediction challenges and evaluates typed output flexibly', () => {
+  const poolA = logic.getDailyChallengePool('2026-11-27', 4);
+  const poolB = logic.getDailyChallengePool('2026-11-27', 4);
+  assert.equal(poolA.length, 4);
+  assert.deepEqual(
+    poolA.map((c: { id: string }) => c.id),
+    poolB.map((c: { id: string }) => c.id)
+  );
+  assert.equal(new Set(poolA.map((c: { id: string }) => c.id)).size, 4);
+  assert.equal(poolA.some((c: { id: string }) => c.id === 'ch3' || c.id === 'ch10'), false);
 
+  const ch1 = logic.CHALLENGES.find((c: { id: string }) => c.id === 'ch1');
+  const ch2 = logic.CHALLENGES.find((c: { id: string }) => c.id === 'ch2');
+  assert.equal(logic.evaluateChallengeTextAnswer(ch1, 'High').isCorrect, true);
+  assert.equal(logic.evaluateChallengeTextAnswer(ch1, '"high"').isCorrect, true);
+  assert.equal(logic.evaluateChallengeTextAnswer(ch1, 'Low').isCorrect, false);
+  assert.equal(logic.evaluateChallengeTextAnswer(ch1, '   ').isEmpty, true);
 
-
+  assert.equal(logic.evaluateChallengeTextAnswer(ch2, '0, 1, 2').isCorrect, true);
+  assert.equal(logic.evaluateChallengeTextAnswer(ch2, '0 1 2').isCorrect, true);
+  assert.equal(logic.evaluateChallengeTextAnswer(ch2, '0\n1\n2').isCorrect, true);
+  assert.equal(logic.evaluateChallengeTextAnswer(ch2, '1 2 3').isCorrect, false);
+});
