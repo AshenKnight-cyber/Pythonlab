@@ -510,6 +510,11 @@
     const themeIcon = document.getElementById('theme-icon-span');
     if (themeIcon) themeIcon.textContent = state.settings.darkMode ? '☀️' : '🌙';
 
+    const welcomeThemeIcon = document.getElementById('welcome-theme-icon');
+    const welcomeThemeLabel = document.getElementById('welcome-theme-label');
+    if (welcomeThemeIcon) welcomeThemeIcon.textContent = state.settings.darkMode ? '☀️' : '🌙';
+    if (welcomeThemeLabel) welcomeThemeLabel.textContent = state.settings.darkMode ? 'Light' : 'Dark';
+
     if (typeof startHeroLogoLoop === 'function' && currentView === 'dashboard') {
       startHeroLogoLoop();
     }
@@ -1223,322 +1228,20 @@
   }
 
   // =========================================================================
-  // SIGNUP / WELCOME CHOREOGRAPHED ANIMATION (Lightbulb + Rocket Monoline)
+  // SIGNUP / WELCOME FLOW MOTION VIDEO LIFECYCLE + LOGO LOOP
   // =========================================================================
-  let welcomeFlowRafId = null;
   let welcomeFlowInitDone = false;
-  let welcomeFlowSize = { w: 0, h: 0, dpr: 1 };
-  let welcomeFlowPointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, weight: 0, targetWeight: 0 };
-  let welcomeFlowLastTime = 0;
-  let welcomeFlowPhase = 0.12;
   let welcomeLogoLoopTimer = null;
   let welcomeLogoFadeTimer = null;
-
-  const WELCOME_CYCLE_DURATION = 14.0;
-
-  // 37-point continuous single-line illustration:
-  // Upper-Left Idea Lightbulb (0..16) -> Outer Frame & Bottom Sweep (17..25) -> Upper-Right Launch Rocket (26..36)
-  const WELCOME_MONOLINE_PATH = [
-    // Lightbulb Filament & Screw Base (0..8)
-    [0.126, 0.270], [0.142, 0.242], [0.158, 0.270], [0.153, 0.352],
-    [0.142, 0.404], [0.124, 0.352],
-    // Lightbulb Glass Dome (6..12)
-    [0.088, 0.312], [0.078, 0.242], [0.102, 0.172], [0.142, 0.152],
-    [0.184, 0.172], [0.206, 0.242], [0.194, 0.312],
-    // Bulb Collar Wrap & Left Margin Descent (13..19)
-    [0.166, 0.352], [0.118, 0.366], [0.074, 0.436],
-    [0.070, 0.620], [0.078, 0.785], [0.128, 0.870],
-    // Smooth Sweep Beneath Caption & Tagline (19..24)
-    [0.310, 0.916], [0.500, 0.922], [0.690, 0.916], [0.872, 0.870],
-    // Right Margin Ascent to Rocket (23..26)
-    [0.922, 0.785], [0.928, 0.620], [0.922, 0.460],
-    // Upper-Right Rocket Ship Silhouette (26..36)
-    [0.914, 0.386], [0.908, 0.318], [0.890, 0.294], [0.894, 0.214],
-    [0.858, 0.130], [0.822, 0.214], [0.826, 0.294], [0.806, 0.318],
-    [0.800, 0.386], [0.830, 0.364], [0.886, 0.364]
-  ];
-
-  // Upper-sky constellation arching cleanly above Pybie between Lightbulb and Rocket
-  const WELCOME_CONSTELLATION_HUB = [0.246, 0.188, 0.040];
-  const WELCOME_CONSTELLATION_TARGETS = [
-    [0.246, 0.188, 0.040], // 0: Idea Spark Hub near Lightbulb
-    [0.142, 0.088, 0.030], // 1: Above Bulb Crown
-    [0.358, 0.098, 0.034], // 2: Left Sky Star
-    [0.500, 0.132, 0.036], // 3: Center Apex above Pybie
-    [0.658, 0.096, 0.034], // 4: Right Sky Star
-    [0.768, 0.184, 0.032], // 5: Near Rocket Nose
-    [0.498, 0.066, 0.028]  // 6: High Crown Star
-  ];
-
-  const WELCOME_CONSTELLATION_EDGES = [
-    [0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [2, 6], [3, 6], [4, 6]
-  ];
 
   function isWelcomeScreenVisible() {
     const el = document.getElementById('welcome-screen');
     return Boolean(el && !el.classList.contains('hidden'));
   }
 
-  function resizeWelcomeFlowCanvas() {
-    const canvas = document.getElementById('welcome-flow-canvas');
-    if (!canvas || !canvas.parentElement) return false;
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (welcomeFlowSize.w !== w || welcomeFlowSize.h !== h || welcomeFlowSize.dpr !== dpr) {
-      welcomeFlowSize = { w, h, dpr };
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-    }
-    return true;
-  }
-
-  function drawWelcomeFlowFrame(phase) {
-    const canvas = document.getElementById('welcome-flow-canvas');
-    if (!canvas) return;
-    if (!resizeWelcomeFlowCanvas()) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const { w, h, dpr } = welcomeFlowSize;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const minDim = Math.min(w, h);
-    const t = ((phase % WELCOME_CYCLE_DURATION) + WELCOME_CYCLE_DURATION) % WELCOME_CYCLE_DURATION;
-
-    const strokeColor = isDark ? 'rgba(248, 250, 252, 0.90)' : 'rgba(28, 25, 23, 0.56)';
-    const terracottaColor = isDark ? '#CE7958' : '#CC7554';
-    const lineWidth = Math.max(3.8, Math.min(6.8, minDim * 0.0135));
-
-    // Timeline Envelopes (14.0s seamless loop):
-    // 1. Self-Draw (0.10 -> 1.90) & Unwind (12.95 -> 13.85)
-    let drawProgress = 0;
-    if (t >= 0.10 && t < 1.90) {
-      drawProgress = heroEaseInOutCubic((t - 0.10) / 1.80);
-    } else if (t >= 1.90 && t < 12.95) {
-      drawProgress = 1;
-    } else if (t >= 12.95 && t < 13.85) {
-      drawProgress = 1 - heroEaseInOutCubic((t - 12.95) / 0.90);
-    }
-
-    // 2. Rocket Ignition Lift & Hover (8.35 -> 11.45)
-    const liftUp = heroSmoothstep(8.35, 9.15, t);
-    const liftDown = heroSmoothstep(10.55, 11.45, t);
-    const rocketLiftAmt = Math.max(0, liftUp * (1 - liftDown));
-    const rocketDy = -0.026 * rocketLiftAmt + Math.sin(phase * 3.8) * 0.004 * rocketLiftAmt;
-
-    // -------------------------------------------------------------------------
-    // DRAW CONTINUOUS MONOLINE SILHOUETTE (Lightbulb -> Frame -> Rocket)
-    // -------------------------------------------------------------------------
-    const pathPts = WELCOME_MONOLINE_PATH.map((pt, idx) => {
-      let x = pt[0];
-      let y = pt[1];
-      // Rocket vertices (26..36) lift gently during ignition
-      if (idx >= 26) {
-        y += rocketDy;
-      } else if (idx === 25) {
-        y += rocketDy * 0.45;
-      }
-      return [x * w, y * h];
-    });
-
-    const densePts = sampleCatmullRom(pathPts, 5);
-
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = lineWidth;
-    ctx.strokeStyle = strokeColor;
-    ctx.fillStyle = strokeColor;
-
-    if (drawProgress <= 0.004) {
-      const pillScale = t < 0.10 ? heroSmoothstep(0.0, 0.10, t) : heroSmoothstep(14.0, 13.85, t);
-      if (pillScale > 0.02) {
-        ctx.beginPath();
-        ctx.arc(densePts[0][0], densePts[0][1], lineWidth * 0.6 * pillScale, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else {
-      const exactIdx = drawProgress * (densePts.length - 1);
-      const maxIdx = Math.floor(exactIdx);
-      const frac = exactIdx - maxIdx;
-
-      ctx.beginPath();
-      ctx.moveTo(densePts[0][0], densePts[0][1]);
-      for (let i = 1; i <= maxIdx; i++) {
-        ctx.lineTo(densePts[i][0], densePts[i][1]);
-      }
-      if (maxIdx < densePts.length - 1 && frac > 0.001) {
-        const pA = densePts[maxIdx];
-        const pB = densePts[maxIdx + 1];
-        ctx.lineTo(pA[0] + (pB[0] - pA[0]) * frac, pA[1] + (pB[1] - pA[1]) * frac);
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // -------------------------------------------------------------------------
-    // DRAW TERRACOTTA ACTOR (Spark -> Sky Constellation -> Glide -> Exhaust Puff)
-    // -------------------------------------------------------------------------
-    const dotIn = heroEaseOutBack((t - 1.30) / 0.65);
-    const dotOut = heroSmoothstep(12.40, 13.00, t);
-    const actorVisible = Math.max(0, dotIn * (1 - dotOut));
-
-    if (actorVisible > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = (isDark ? 0.92 : 0.84) * Math.min(1, actorVisible);
-      ctx.fillStyle = terracottaColor;
-      ctx.strokeStyle = terracottaColor;
-
-      // Constellation Burst (2.00 -> 3.00) & Collapse (4.85 -> 5.85)
-      const burstOut = t >= 2.00 ? heroEaseOutBack((t - 2.00) / 1.00) : 0;
-      const burstIn = heroSmoothstep(4.85, 5.85, t);
-      const constellationMix = Math.max(0, burstOut * (1 - burstIn));
-
-      if (constellationMix > 0.01) {
-        const nodes = WELCOME_CONSTELLATION_TARGETS.map((target, idx) => {
-          const hx = WELCOME_CONSTELLATION_HUB[0];
-          const hy = WELCOME_CONSTELLATION_HUB[1];
-          const hr = WELCOME_CONSTELLATION_HUB[2];
-
-          let nx = hx + (target[0] - hx) * constellationMix;
-          let ny = hy + (target[1] - hy) * constellationMix;
-          const nr = (hr + (target[2] - hr) * constellationMix) * minDim;
-
-          nx += Math.sin(phase * 1.15 + idx * 1.6) * 0.007 * constellationMix;
-          ny += Math.cos(phase * 0.95 + idx * 2.0) * 0.007 * constellationMix;
-
-          if (welcomeFlowPointer.weight > 0.01) {
-            const pdx = welcomeFlowPointer.x - nx;
-            const pdy = welcomeFlowPointer.y - ny;
-            const pDist = Math.hypot(pdx, pdy);
-            if (pDist < 0.34) {
-              const pull = (1 - pDist / 0.34) * 0.038 * welcomeFlowPointer.weight * constellationMix;
-              nx += pdx * pull;
-              ny += pdy * pull;
-            }
-          }
-
-          return { x: nx * w, y: ny * h, r: Math.max(5.5, nr) };
-        });
-
-        for (let e = 0; e < WELCOME_CONSTELLATION_EDGES.length; e++) {
-          const [iA, iB] = WELCOME_CONSTELLATION_EDGES[e];
-          drawOrganicBridge(ctx, nodes[iA].x, nodes[iA].y, nodes[iA].r, nodes[iB].x, nodes[iB].y, nodes[iB].r);
-        }
-        for (let i = 0; i < nodes.length; i++) {
-          ctx.beginPath();
-          ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        // Phase 1: Single orb glides in high arc from Lightbulb (0.246, 0.188) -> Rocket Crown (0.858, 0.082)
-        // Phase 2: Drops under Rocket nozzle (0.858, 0.398) & puffs exhaust clouds!
-        const glideMix = heroEaseInOutCubic((t - 5.85) / 1.45);
-        const dropToNozzle = heroSmoothstep(7.90, 8.65, t);
-        const returnToSky = heroSmoothstep(10.85, 11.75, t);
-        const nozzleAmt = Math.max(0, dropToNozzle * (1 - returnToSky));
-
-        let orbXNorm = WELCOME_CONSTELLATION_HUB[0] + (0.858 - WELCOME_CONSTELLATION_HUB[0]) * glideMix;
-        let orbYNorm = WELCOME_CONSTELLATION_HUB[1] + (0.082 - WELCOME_CONSTELLATION_HUB[1]) * glideMix - Math.sin(glideMix * Math.PI) * 0.045;
-
-        // Drop smoothly to Rocket thruster nozzle during ignition
-        orbYNorm = orbYNorm + (0.398 + rocketDy - orbYNorm) * nozzleAmt;
-
-        const baseRadius = (0.036 + 0.014 * Math.sin(Math.min(1, glideMix) * Math.PI * 0.5)) * minDim * Math.min(1, actorVisible);
-        const scaleX = 1 + 0.42 * nozzleAmt;
-        const scaleY = 1 - 0.50 * nozzleAmt;
-
-        ctx.save();
-        ctx.translate(orbXNorm * w, orbYNorm * h);
-        ctx.scale(scaleX, scaleY);
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(2, baseRadius), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Warm Terracotta Idea Rays fanning softly around Lightbulb crown (6.25 -> 11.20)
-        const rayIn = heroSmoothstep(6.25, 6.85, t);
-        const rayOut = heroSmoothstep(10.45, 11.20, t);
-        const rayMix = Math.max(0, rayIn * (1 - rayOut));
-        if (rayMix > 0.02) {
-          const rayAngles = [-Math.PI * 0.72, -Math.PI * 0.50, -Math.PI * 0.28];
-          ctx.save();
-          ctx.lineCap = 'round';
-          ctx.lineWidth = Math.max(2.6, lineWidth * 0.58);
-          for (let r = 0; r < rayAngles.length; r++) {
-            const ang = rayAngles[r];
-            const innerDist = 0.095 * minDim;
-            const outerDist = (0.095 + 0.045 * rayMix) * minDim;
-            const cx = 0.142 * w;
-            const cy = 0.232 * h;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(ang) * innerDist, cy + Math.sin(ang) * innerDist);
-            ctx.lineTo(cx + Math.cos(ang) * outerDist, cy + Math.sin(ang) * outerDist);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        // 3 Terracotta Exhaust Clouds puffing below Rocket Nozzle (8.45 -> 10.75)
-        if (t >= 8.45 && t <= 10.75) {
-          const puffs = [
-            { delay: 0.00, dur: 1.55, startX: 0.858, startY: 0.405, endX: 0.838, endY: 0.495, rRatio: 0.026 },
-            { delay: 0.20, dur: 1.65, startX: 0.858, startY: 0.420, endX: 0.882, endY: 0.535, rRatio: 0.020 },
-            { delay: 0.40, dur: 1.70, startX: 0.858, startY: 0.430, endX: 0.854, endY: 0.585, rRatio: 0.013 }
-          ];
-          for (let p = 0; p < puffs.length; p++) {
-            const pf = puffs[p];
-            const pt = (t - 8.45 - pf.delay) / pf.dur;
-            if (pt > 0 && pt < 1) {
-              const drift = heroEaseInOutCubic(pt);
-              const pop = Math.sin(pt * Math.PI);
-              const px = (pf.startX + (pf.endX - pf.startX) * drift) * w;
-              const py = (pf.startY + (pf.endY - pf.startY) * drift) * h;
-              const pr = pf.rRatio * minDim * Math.pow(pop, 0.55);
-              if (pr > 0.8) {
-                ctx.beginPath();
-                ctx.arc(px, py, pr, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-          }
-        }
-      }
-
-      ctx.restore();
-    }
-  }
-
   function initWelcomeFlowListeners() {
     if (welcomeFlowInitDone) return;
     welcomeFlowInitDone = true;
-
-    const showcase = document.querySelector('.welcome-logo-showcase');
-    if (showcase) {
-      showcase.addEventListener('pointermove', (e) => {
-        const rect = showcase.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        welcomeFlowPointer.targetX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        welcomeFlowPointer.targetY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-        welcomeFlowPointer.targetWeight = 1;
-      });
-      showcase.addEventListener('pointerleave', () => {
-        welcomeFlowPointer.targetWeight = 0;
-      });
-
-      if (typeof ResizeObserver === 'function') {
-        const ro = new ResizeObserver(() => {
-          if (isWelcomeScreenVisible()) {
-            drawWelcomeFlowFrame(welcomeFlowPhase);
-          }
-        });
-        ro.observe(showcase);
-      }
-    }
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -1550,41 +1253,38 @@
   }
 
   function stopWelcomeFlowLoop() {
-    if (welcomeFlowRafId !== null) {
-      cancelAnimationFrame(welcomeFlowRafId);
-      welcomeFlowRafId = null;
+    const video = document.getElementById('welcome-flow-video');
+    if (video && typeof video.pause === 'function') {
+      video.pause();
     }
   }
 
   function startWelcomeFlowLoop() {
     initWelcomeFlowListeners();
-    stopWelcomeFlowLoop();
-    if (!isWelcomeScreenVisible()) return;
+    const video = document.getElementById('welcome-flow-video');
+    if (!video || !isWelcomeScreenVisible()) return;
+
+    video.muted = true;
+    video.loop = true;
 
     if (isReducedMotionEnabled()) {
-      welcomeFlowPointer.weight = 0;
-      drawWelcomeFlowFrame(3.8);
+      video.pause();
+      if (video.readyState >= 1) {
+        try {
+          video.currentTime = Math.min(3.2, video.duration || 3.2);
+        } catch {
+          // Ignore seek errors before metadata loads
+        }
+      }
       return;
     }
 
-    welcomeFlowLastTime = performance.now();
-    const tick = (now) => {
-      if (!isWelcomeScreenVisible() || document.hidden || isReducedMotionEnabled()) {
-        welcomeFlowRafId = null;
-        return;
-      }
-      const dt = Math.min(0.05, Math.max(0.001, (now - welcomeFlowLastTime) / 1000));
-      welcomeFlowLastTime = now;
-      welcomeFlowPhase += dt;
-
-      welcomeFlowPointer.x += (welcomeFlowPointer.targetX - welcomeFlowPointer.x) * 0.08;
-      welcomeFlowPointer.y += (welcomeFlowPointer.targetY - welcomeFlowPointer.y) * 0.08;
-      welcomeFlowPointer.weight += (welcomeFlowPointer.targetWeight - welcomeFlowPointer.weight) * 0.06;
-
-      drawWelcomeFlowFrame(welcomeFlowPhase);
-      welcomeFlowRafId = requestAnimationFrame(tick);
-    };
-    welcomeFlowRafId = requestAnimationFrame(tick);
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Ignore browser autoplay restrictions when triggered programmatically
+      });
+    }
   }
 
   function stopWelcomeLogoLoop() {
@@ -4385,6 +4085,28 @@
   // =========================================================================
   // EVENT WIRING & INITIALIZATION
   // =========================================================================
+  function openWelcomeProfileModal() {
+    const modal = document.getElementById('welcome-profile-modal');
+    if (!modal) return;
+    syncWelcomeFormFromState();
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    const nameInput = document.getElementById('welcome-name-input');
+    if (nameInput) {
+      setTimeout(() => nameInput.focus(), 40);
+    }
+  }
+
+  function closeWelcomeProfileModal(restoreFocus = false) {
+    const modal = document.getElementById('welcome-profile-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+    if (restoreFocus) {
+      document.getElementById('btn-welcome-get-started')?.focus();
+    }
+  }
+
   function syncWelcomeFormFromState() {
     const nameInput = document.getElementById('welcome-name-input');
     if (nameInput) {
@@ -4393,6 +4115,13 @@
     const existingBtn = document.getElementById('btn-existing-account');
     if (existingBtn) {
       existingBtn.classList.toggle('hidden', !state.onboarded);
+    }
+    const heroContinueBtn = document.getElementById('btn-welcome-continue-hero');
+    if (heroContinueBtn) {
+      heroContinueBtn.classList.toggle('hidden', !state.onboarded);
+      if (state.onboarded && state.userName) {
+        heroContinueBtn.textContent = `Continue as ${state.userName}`;
+      }
     }
     document.querySelectorAll('[data-welcome-avatar]').forEach((btn) => {
       const isActive = btn.getAttribute('data-welcome-avatar') === welcomeDraft.avatar;
@@ -4439,6 +4168,7 @@
     } else {
       commitState({ ...state, onboarded: true });
     }
+    closeWelcomeProfileModal(false);
     document.getElementById('welcome-screen').classList.add('hidden');
     stopWelcomeLogoLoop();
     stopWelcomeFlowLoop();
@@ -4455,6 +4185,7 @@
       dailyGoalTarget: state.dailyGoalTarget || 3
     };
     syncWelcomeFormFromState();
+    closeWelcomeProfileModal(false);
     document.getElementById('app-shell').classList.add('hidden');
     document.getElementById('welcome-screen').classList.remove('hidden');
     stopDailyChallengeTimers();
@@ -4493,6 +4224,45 @@
     }
 
     dismissLoadingScreen(autostart || isReducedMotionEnabled());
+
+    // Fullscreen Welcome Hero -> Get Started Popup & Theme Controls
+    document.getElementById('btn-welcome-get-started')?.addEventListener('click', () => {
+      playTone('click');
+      openWelcomeProfileModal();
+    });
+
+    document.getElementById('welcome-modal-close')?.addEventListener('click', () => {
+      playTone('click');
+      closeWelcomeProfileModal(true);
+    });
+
+    document.getElementById('welcome-modal-backdrop')?.addEventListener('click', () => {
+      closeWelcomeProfileModal(true);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('welcome-profile-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeWelcomeProfileModal(true);
+        }
+      }
+    });
+
+    document.getElementById('welcome-theme-toggle')?.addEventListener('click', () => {
+      playTone('click');
+      commitState({ ...state, settings: { ...state.settings, darkMode: !state.settings.darkMode } });
+    });
+
+    document.getElementById('btn-welcome-continue-hero')?.addEventListener('click', () => {
+      if (!state.onboarded) {
+        openWelcomeProfileModal();
+        return;
+      }
+      playTone('click');
+      enterApp('dashboard', false);
+      showToast(`Welcome back, ${state.userName}!`);
+    });
 
     // Onboarding Profile Picker Events
     document.getElementById('welcome-name-input')?.addEventListener('input', (e) => {

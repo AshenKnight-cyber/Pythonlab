@@ -774,167 +774,492 @@ textarea:focus-visible {
 }
 
 /* =========================================================================
-   WELCOME / ONBOARDING SCREEN (Uncluttered Minimalist Split)
+   WELCOME / ONBOARDING FULLSCREEN STAGE + GRID MESH + BLENDED VIDEO + MODAL
    ========================================================================= */
 .welcome-screen {
   position: relative;
+  width: 100%;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 24px;
-  background-color: #FAF9F6;
-  background-image:
-    radial-gradient(ellipse 64% 52% at 24% 48%, rgba(245, 158, 11, 0.045) 0%, transparent 65%),
-    radial-gradient(ellipse 56% 48% at 78% 36%, rgba(124, 58, 237, 0.04) 0%, transparent 65%);
-  overflow-x: hidden;
-}
-
-[data-theme="dark"] .welcome-screen {
-  background-color: #0B1024;
-  background-image:
-    radial-gradient(ellipse 64% 52% at 24% 48%, rgba(124, 58, 237, 0.12) 0%, transparent 65%),
-    radial-gradient(ellipse 56% 48% at 78% 36%, rgba(56, 189, 248, 0.09) 0%, transparent 65%);
-}
-
-.welcome-card {
-  position: relative;
-  z-index: 2;
-  width: min(1020px, 100%);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--text-primary);
-  border-radius: 28px;
-  border: 1px solid rgba(21, 27, 59, 0.08);
-  padding: 22px;
-  box-shadow: 0 24px 60px rgba(21, 27, 59, 0.08), 0 4px 16px rgba(21, 27, 59, 0.04);
-  backdrop-filter: blur(12px);
-}
-
-[data-theme="dark"] .welcome-card {
-  background: rgba(18, 24, 52, 0.92);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
-}
-
-.welcome-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 28px;
-  align-items: stretch;
-}
-
-/* Left Minimalist Logo Showcase (Claude-Inspired Clean Storytelling Stage) */
-.welcome-logo-showcase {
-  position: relative;
-  min-height: 440px;
-  border-radius: 22px;
-  padding: 28px 20px 26px;
-  background: #FAF6F0;
-  border: 1px solid rgba(21, 27, 59, 0.07);
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 92px 24px 52px;
+  background-color: #F6F8FC;
+  color: var(--text-primary);
   overflow: hidden;
-  text-align: center;
+  isolation: isolate;
 }
 
-[data-theme="dark"] .welcome-logo-showcase {
-  background: #141413;
-  border-color: rgba(255, 255, 255, 0.08);
+[data-theme="dark"] .welcome-screen {
+  background-color: #0A0F20;
 }
 
-.welcome-flow-backdrop {
+/* Full-Viewport Layered Backdrop */
+.welcome-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  border-radius: inherit;
 }
 
-.welcome-ambient-aura {
-  display: none;
+/* 1. Filled Morphing Abstract Sculptural Shapes (PythonLab Adaptive Palette) */
+.welcome-abstract-layer {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  overflow: hidden;
 }
 
-.welcome-flow-canvas {
+.welcome-abstract-shape {
+  position: absolute;
+  will-change: transform, border-radius;
+  opacity: 0.72;
+}
+
+.welcome-abstract-shape.shape-violet {
+  width: min(560px, 58vw);
+  height: min(520px, 54vw);
+  left: -6%;
+  top: -10%;
+  background: radial-gradient(circle at 38% 42%, rgba(124, 58, 237, 0.20) 0%, rgba(79, 70, 229, 0.10) 48%, rgba(79, 70, 229, 0) 76%);
+  border-radius: 62% 38% 54% 46% / 44% 58% 42% 56%;
+  filter: blur(28px);
+  animation: welcomeAbstractDriftA 22s ease-in-out infinite alternate;
+}
+
+.welcome-abstract-shape.shape-sky {
+  width: min(600px, 60vw);
+  height: min(540px, 56vw);
+  right: -8%;
+  bottom: -14%;
+  background: radial-gradient(circle at 55% 48%, rgba(14, 165, 233, 0.19) 0%, rgba(56, 189, 248, 0.08) 50%, rgba(14, 165, 233, 0) 78%);
+  border-radius: 44% 56% 38% 62% / 58% 42% 58% 42%;
+  filter: blur(30px);
+  animation: welcomeAbstractDriftB 26s ease-in-out infinite alternate;
+}
+
+.welcome-abstract-shape.shape-amber {
+  width: min(440px, 46vw);
+  height: min(400px, 42vw);
+  left: 52%;
+  top: 12%;
+  background: radial-gradient(circle at 46% 50%, rgba(245, 158, 11, 0.14) 0%, rgba(217, 119, 6, 0.05) 52%, rgba(245, 158, 11, 0) 76%);
+  border-radius: 52% 48% 64% 36% / 40% 60% 40% 60%;
+  filter: blur(32px);
+  animation: welcomeAbstractDriftC 20s ease-in-out infinite alternate;
+}
+
+[data-theme="dark"] .welcome-abstract-shape.shape-violet {
+  background: radial-gradient(circle at 38% 42%, rgba(124, 58, 237, 0.30) 0%, rgba(79, 70, 229, 0.14) 48%, rgba(79, 70, 229, 0) 76%);
+  opacity: 0.85;
+}
+
+[data-theme="dark"] .welcome-abstract-shape.shape-sky {
+  background: radial-gradient(circle at 55% 48%, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.10) 50%, rgba(14, 165, 233, 0) 78%);
+  opacity: 0.85;
+}
+
+[data-theme="dark"] .welcome-abstract-shape.shape-amber {
+  background: radial-gradient(circle at 46% 50%, rgba(245, 158, 11, 0.18) 0%, rgba(206, 121, 88, 0.08) 52%, rgba(245, 158, 11, 0) 76%);
+  opacity: 0.8;
+}
+
+@keyframes welcomeAbstractDriftA {
+  0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50%  { transform: translate3d(5%, 4%, 0) scale(1.08) rotate(8deg); }
+  100% { transform: translate3d(-3%, 8%, 0) scale(0.96) rotate(-6deg); }
+}
+
+@keyframes welcomeAbstractDriftB {
+  0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50%  { transform: translate3d(-5%, -6%, 0) scale(1.07) rotate(-7deg); }
+  100% { transform: translate3d(3%, -3%, 0) scale(0.95) rotate(5deg); }
+}
+
+@keyframes welcomeAbstractDriftC {
+  0%   { transform: translate3d(-12%, 0, 0) scale(0.96); }
+  50%  { transform: translate3d(-4%, 6%, 0) scale(1.06); }
+  100% { transform: translate3d(-16%, -4%, 0) scale(1.0); }
+}
+
+/* 2. Minimal Architectural Dual-Scale Grid Mesh + Intersection Crosshairs */
+.welcome-grid-mesh {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, #000 54%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 48%, #000 54%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
+
+.welcome-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.075) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+  background-position: center center;
+}
+
+[data-theme="dark"] .welcome-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 163, 184, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.036) 1px, transparent 1px);
+}
+
+.welcome-grid-crosshairs {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 28.5v7M28.5 32h7' stroke='%234F46E5' stroke-opacity='0.28' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  background-position: calc(50% + 32px) calc(50% + 32px);
+}
+
+[data-theme="dark"] .welcome-grid-crosshairs {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 28.5v7M28.5 32h7' stroke='%23818CF8' stroke-opacity='0.34' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* 3. Cleanly Cropped & Dual-Theme Blended Flow Motion Video */
+.welcome-video-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(860px, 94vw);
+  height: min(640px, 78dvh);
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse 55% 52% at 50% 52%, #000 42%, rgba(0, 0, 0, 0.72) 66%, transparent 94%);
+  mask-image: radial-gradient(ellipse 55% 52% at 50% 52%, #000 42%, rgba(0, 0, 0, 0.72) 66%, transparent 94%);
+}
+
+[data-theme="dark"] .welcome-video-stage {
+  mix-blend-mode: screen;
+}
+
+.welcome-video-crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.welcome-flow-video {
   width: 100%;
-  height: 100%;
+  height: 128%;
+  object-fit: cover;
+  object-position: center bottom;
+  transform: translateY(-21%);
+  filter: invert(1) hue-rotate(180deg) contrast(1.26) brightness(1.09) saturate(1.18);
+  opacity: 0.76;
   display: block;
 }
 
-.welcome-logo-showcase .hero-logo-stage {
-  padding-top: 98px;
+[data-theme="dark"] .welcome-flow-video {
+  filter: contrast(1.24) brightness(0.92) saturate(1.16);
+  opacity: 0.90;
+}
+
+/* Minimal Floating Top Bar */
+.welcome-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px clamp(20px, 4vw, 44px);
+}
+
+.welcome-topbar-brand {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.welcome-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.welcome-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  backdrop-filter: blur(10px);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, background 0.16s ease;
+}
+
+.welcome-theme-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(124, 58, 237, 0.4);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="dark"] .welcome-theme-btn {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(17, 24, 46, 0.76);
+  color: #F8FAFC;
+}
+
+[data-theme="dark"] .welcome-theme-btn:hover {
+  border-color: rgba(167, 139, 250, 0.45);
+  background: rgba(25, 34, 64, 0.92);
+}
+
+/* Centered Fullscreen Brand Hero */
+.welcome-hero-center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 680px;
+  width: 100%;
+  padding: 12px 16px;
+}
+
+.welcome-hero-center .hero-logo-stage {
+  padding-top: 106px;
   padding-bottom: 10px;
 }
 
-.welcome-logo-showcase .hero-python-clip {
-  bottom: 30px;
-  width: 212px;
-  height: 142px;
+.welcome-hero-center .hero-python-clip {
+  bottom: 34px;
+  width: 224px;
+  height: 150px;
 }
 
-.welcome-logo-showcase .hero-python-behind {
-  width: 186px;
-  height: 148px;
+.welcome-hero-center .hero-python-behind {
+  width: 196px;
+  height: 156px;
 }
 
 .welcome-wordmark {
-  font-size: clamp(2.65rem, 4.5vw, 4.1rem);
-  background: radial-gradient(ellipse at center, rgba(250, 246, 240, 0.84) 18%, rgba(250, 246, 240, 0.42) 52%, rgba(250, 246, 240, 0) 78%);
+  font-size: clamp(3.2rem, 6.8vw, 5.4rem);
+  background: radial-gradient(ellipse at center, rgba(246, 248, 252, 0.86) 18%, rgba(246, 248, 252, 0.44) 54%, rgba(246, 248, 252, 0) 78%);
 }
 
 [data-theme="dark"] .welcome-wordmark {
-  background: radial-gradient(ellipse at center, rgba(20, 20, 19, 0.84) 18%, rgba(20, 20, 19, 0.42) 52%, rgba(20, 20, 19, 0) 78%);
+  background: radial-gradient(ellipse at center, rgba(10, 15, 32, 0.86) 18%, rgba(10, 15, 32, 0.44) 54%, rgba(10, 15, 32, 0) 78%);
 }
 
 .welcome-stage-tagline {
   position: relative;
   z-index: 2;
-  margin-top: 2px;
-  font-size: 0.82rem;
+  margin-top: 4px;
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--text-muted);
 }
 
-.welcome-stage-caption {
+.welcome-hero-lead {
   position: relative;
   z-index: 2;
-  margin-top: 10px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  margin-top: 14px;
+  font-size: clamp(1rem, 1.55vw, 1.12rem);
+  line-height: 1.6;
+  font-weight: 500;
   color: var(--text-secondary);
-  max-width: 34ch;
-  min-height: 1.4em;
+  max-width: 44ch;
+  text-wrap: balance;
 }
 
-/* Right Uncluttered Signup Form */
-.welcome-copy {
+[data-theme="dark"] .welcome-hero-lead {
+  color: rgba(226, 232, 240, 0.84);
+  letter-spacing: 0.008em;
+}
+
+.welcome-hero-cta-group {
+  position: relative;
+  z-index: 2;
+  margin-top: 30px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.welcome-get-started-btn {
+  min-width: 224px;
+  min-height: 52px;
+  padding: 14px 36px;
+  font-size: 1.04rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* On-Demand Create Your Profile Popup Modal */
+.welcome-profile-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 16px 14px 16px 4px;
+  padding: 20px;
 }
 
-.welcome-form-header {
-  margin-bottom: 18px;
+.welcome-profile-modal.hidden {
+  display: none;
 }
 
-.welcome-copy h2 {
-  font-size: clamp(1.55rem, 2.5vw, 2.05rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+.welcome-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(10px);
+  animation: welcomeBackdropFade 0.18s ease-out forwards;
+}
+
+[data-theme="dark"] .welcome-modal-backdrop {
+  background: rgba(4, 7, 18, 0.72);
+}
+
+.welcome-modal-dialog {
+  position: relative;
+  z-index: 2;
+  width: min(540px, 100%);
+  max-height: min(90dvh, 720px);
+  overflow-y: auto;
+  background: #FFFFFF;
   color: var(--text-primary);
-  margin-bottom: 6px;
+  border-radius: 24px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  padding: 28px;
+  box-shadow: 0 28px 72px rgba(15, 23, 42, 0.22);
+  animation: welcomeModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-theme="dark"] .welcome-modal-dialog {
+  background: #11182E;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.62);
+}
+
+@keyframes welcomeBackdropFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes welcomeModalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.welcome-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.welcome-modal-dialog h2 {
+  font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
 }
 
 .welcome-subtitle {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   color: var(--text-secondary);
   max-width: 42ch;
+}
+
+.welcome-modal-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.welcome-modal-close-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-primary);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="dark"] .welcome-modal-close-btn {
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #94A3B8;
+}
+
+[data-theme="dark"] .welcome-modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+}
+
+.welcome-modal-greeting {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 10px 0 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .welcome-modal-greeting {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+[data-reduced-motion="true"] .welcome-abstract-shape,
+[data-reduced-motion="true"] .welcome-modal-backdrop,
+[data-reduced-motion="true"] .welcome-modal-dialog {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-abstract-shape,
+  .welcome-modal-backdrop,
+  .welcome-modal-dialog {
+    animation: none !important;
+  }
 }
 
 .welcome-profile-form {
@@ -4523,32 +4848,32 @@ textarea:focus-visible {
 }
 
 @media (max-width: 860px) {
-  .welcome-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+  .welcome-hero-center .hero-logo-stage {
+    padding-top: 88px;
   }
 
-  .welcome-logo-showcase {
-    min-height: 290px;
-    padding: 22px 16px;
-  }
-
-  .welcome-logo-showcase .hero-logo-stage {
-    padding-top: 84px;
-  }
-
-  .welcome-copy {
-    padding: 4px 6px 8px;
+  .welcome-video-stage {
+    width: 98vw;
+    height: min(520px, 68dvh);
   }
 }
 
 @media (max-width: 720px) {
   .welcome-screen {
-    padding: 14px;
+    padding: 80px 16px 36px;
   }
 
-  .welcome-card {
-    padding: 16px;
+  .welcome-topbar {
+    padding: 14px 16px;
+  }
+
+  .welcome-profile-modal {
+    padding: 12px;
+  }
+
+  .welcome-modal-dialog {
+    padding: 20px;
+    border-radius: 20px;
   }
 
   .welcome-split-options {
